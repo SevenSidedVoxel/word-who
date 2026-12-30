@@ -41,78 +41,95 @@
       display: none !important;
     }
 
-    /* Setup Screen */
+    /* Setup / Lobby Screen */
     #setup-screen {
       height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       overflow: hidden;
     }
 
     .setup-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--surface-2);
       border-radius: 20px;
-      padding: 24px 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      padding: 20px 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
     }
 
     .setup-card h1 {
-      margin: 0 0 20px;
-      font-size: 28px;
+      margin: 0 0 14px;
+      font-size: 26px;
       text-align: center;
       letter-spacing: -0.02em;
     }
 
+    /* Tabs */
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--surface-2);
+    }
+
+    .tab-btn {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
     .field {
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .field label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    #game-input {
-      width: 100%;
-      padding: 13px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--surface-2);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      outline: none;
-    }
-
-    #game-input:focus {
-      border-color: var(--accent);
+      margin-bottom: 6px;
     }
 
     .pill-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      gap: 7px;
+    }
+
+    .pill-row.three {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .pill-btn {
-      padding: 11px 0;
-      border-radius: 12px;
+      padding: 9px 0;
+      border-radius: 11px;
       border: 2px solid var(--surface-2);
       background: var(--bg);
       color: var(--text);
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -126,18 +143,18 @@
     .player-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .player-btn {
       flex: 1 1 0;
-      min-width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      min-width: 40px;
+      height: 40px;
+      border-radius: 11px;
       border: 2px solid var(--surface-2);
       background: var(--bg);
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -150,23 +167,120 @@
       border-color: #ffffff;
     }
 
-    #start-btn {
+    .join-code-input {
       width: 100%;
-      margin-top: 8px;
-      padding: 14px;
-      border: none;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 2px solid var(--surface-2);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      outline: none;
+    }
+
+    .join-code-input:focus {
+      border-color: var(--accent);
+    }
+
+    .code-box {
+      background: var(--bg);
+      border: 1px solid var(--surface-2);
       border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .code-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .code-value {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .copy-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .secondary-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--surface-2);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--border);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
       background: var(--accent);
       color: #0f172a;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    /* Game Screen */
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .decoded-info {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .decoded-badge {
+      background: var(--bg);
+      border: 1px solid var(--surface-2);
+      border-radius: 999px;
+      padding: 3px 10px;
+      color: var(--text);
+    }
+
+    .inline-error {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fca5a5;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    /* Game Screen (no-scroll 100dvh) */
     #game-screen {
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       height: 100dvh;
       margin: 0 auto;
       display: flex;
@@ -188,7 +302,7 @@
     .player-badge {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
       flex: 1;
     }
@@ -261,6 +375,7 @@
       padding: 1px 7px;
       font-weight: 700;
       letter-spacing: 0.04em;
+      white-space: nowrap;
     }
 
     /* View Switcher Bar */
@@ -330,7 +445,7 @@
       white-space: nowrap;
     }
 
-    /* 5x6 Card Grid fills remaining viewport height */
+    /* Word Grid fills remaining viewport height */
     .grid-wrap {
       flex: 1;
       min-height: 0;
@@ -369,8 +484,8 @@
     }
 
     .card-text {
-      font-size: clamp(0.62rem, 2.4vw, 0.88rem);
-      font-weight: 700;
+      font-size: clamp(0.62rem, 2.4vw, 0.9rem);
+      font-weight: 800;
       line-height: 1.08;
       color: var(--text);
       word-break: break-word;
@@ -445,7 +560,7 @@
       display: none;
     }
 
-    /* Name Modal */
+    /* Rename Color Modal */
     #name-modal {
       position: fixed;
       inset: 0;
@@ -544,11 +659,11 @@
 
     .win-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       background: var(--surface);
       border: 2px solid var(--success);
       border-radius: 22px;
-      padding: 28px 22px;
+      padding: 26px 20px;
       text-align: center;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
     }
@@ -560,7 +675,7 @@
     }
 
     .win-card p {
-      margin: 0 0 20px;
+      margin: 0 0 18px;
       color: var(--muted);
       font-size: 14px;
     }
@@ -570,7 +685,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .win-chip {
@@ -583,60 +698,116 @@
     }
 
     .win-actions {
-      display: flex;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .win-actions button {
-      flex: 1;
-      padding: 12px;
-      border-radius: 12px;
+      padding: 12px 10px;
+      border-radius: 11px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+      border: none;
+    }
+
+    #next-round-btn {
+      grid-column: 1 / -1;
+      background: var(--success);
+      color: #052e16;
     }
 
     #keep-playing-btn {
       background: var(--surface-2);
       color: var(--text);
-      border: none;
     }
 
     #win-new-game-btn {
       background: var(--accent);
       color: #0f172a;
-      border: none;
     }
   </style>
 </head>
 <body>
-  <!-- SETUP SCREEN -->
+  <!-- SETUP / LOBBY SCREEN -->
   <div id="setup-screen">
     <div class="setup-card">
       <h1>Word Who?</h1>
 
-      <div class="field">
-        <label for="game-input">Game Word</label>
-        <input id="game-input" type="text" placeholder="e.g. PINEAPPLE" autocomplete="off" />
+      <div class="tab-row">
+        <button type="button" class="tab-btn active" id="tab-create">Create Lobby</button>
+        <button type="button" class="tab-btn" id="tab-join">Join Lobby</button>
       </div>
 
-      <div class="field">
-        <label>Number of Players</label>
-        <div class="pill-row" id="count-row">
-          <button type="button" class="pill-btn" data-count="2">2</button>
-          <button type="button" class="pill-btn" data-count="3">3</button>
-          <button type="button" class="pill-btn active" data-count="4">4</button>
-          <button type="button" class="pill-btn" data-count="5">5</button>
-          <button type="button" class="pill-btn" data-count="6">6</button>
+      <!-- CREATE LOBBY PANEL -->
+      <div id="panel-create">
+        <div class="field">
+          <label>Total Players</label>
+          <div class="pill-row" id="create-count-row">
+            <button type="button" class="pill-btn" data-count="2">2</button>
+            <button type="button" class="pill-btn" data-count="3">3</button>
+            <button type="button" class="pill-btn active" data-count="4">4</button>
+            <button type="button" class="pill-btn" data-count="5">5</button>
+            <button type="button" class="pill-btn" data-count="6">6</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Grid Size</label>
+          <div class="pill-row three" id="create-size-row">
+            <button type="button" class="pill-btn" data-size="20">20</button>
+            <button type="button" class="pill-btn" data-size="25">25</button>
+            <button type="button" class="pill-btn active" data-size="30">30</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <button type="button" class="secondary-btn" id="generate-lobby-btn" style="width:100%; padding:10px;">
+            Create Lobby Code
+          </button>
+        </div>
+
+        <div id="created-lobby-details" class="hidden">
+          <div class="code-box">
+            <div class="code-label">Join Code</div>
+            <div class="code-value" id="created-code-display">—</div>
+            <div class="copy-actions">
+              <button type="button" class="secondary-btn" id="copy-code-btn">Copy Code</button>
+              <button type="button" class="secondary-btn" id="copy-link-btn">Copy Link</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>I am Player #</label>
+            <div class="player-row" id="create-player-row"></div>
+          </div>
+
+          <button id="create-start-btn" class="primary-btn" type="button">Start Game</button>
         </div>
       </div>
 
-      <div class="field">
-        <label>I am Player #</label>
-        <div class="player-row" id="player-row"></div>
-      </div>
+      <!-- JOIN LOBBY PANEL -->
+      <div id="panel-join" class="hidden">
+        <div class="field">
+          <label for="join-code-input">Join Code</label>
+          <input id="join-code-input" class="join-code-input" type="text" placeholder="e.g. PINEAPPLE 2194" autocomplete="off" />
+          <div class="decoded-info hidden" id="decoded-info">
+            <span class="decoded-badge" id="decoded-players">4 Players</span>
+            <span class="decoded-badge" id="decoded-size">30 Words</span>
+          </div>
+          <div class="inline-error" id="join-error"></div>
+        </div>
 
-      <button id="start-btn" type="button">Start Game</button>
+        <div id="join-player-section" class="hidden">
+          <div class="field">
+            <label>I am Player #</label>
+            <div class="player-row" id="join-player-row"></div>
+          </div>
+        </div>
+
+        <button id="join-start-btn" class="primary-btn" type="button" disabled>Start Game</button>
+      </div>
     </div>
   </div>
 
@@ -645,8 +816,8 @@
     <div class="top-bar">
       <div class="player-badge">
         <span class="player-swatch" id="player-swatch"></span>
-        <div class="player-title" id="player-title">Player 1</div>
-        <button class="edit-name-btn" id="edit-name-btn" type="button">Rename</button>
+        <div class="player-title" id="player-title">All</div>
+        <button class="edit-name-btn hidden" id="edit-name-btn" type="button">Rename</button>
       </div>
       <div class="top-right">
         <div class="top-actions">
@@ -691,6 +862,7 @@
       <p>You narrowed it down to every player's secret word.</p>
       <div class="win-words" id="win-words"></div>
       <div class="win-actions">
+        <button id="next-round-btn" type="button">Next Round</button>
         <button id="keep-playing-btn" type="button">Back to Grid</button>
         <button id="win-new-game-btn" type="button">New Game</button>
       </div>
@@ -698,8 +870,8 @@
   </div>
 
   <script>
+    // Curated 988-word list: thematic everyday words + classic homonyms / double-meaning words
     const WORD_LIST = [
-      // Animals (90)
       "ANT","ANTEATER","ANTELOPE","APE","ARMADILLO","BADGER","BAT","BEAR","BEAVER","BEE",
       "BEETLE","BISON","BOAR","BUFFALO","BUTTERFLY","CAMEL","CAT","CATERPILLAR","CHEETAH","CHICKEN",
       "CHIMPANZEE","COBRA","CONDOR","COUGAR","COW","COYOTE","CRAB","CRANE","CROW","DEER",
@@ -709,72 +881,96 @@
       "HEDGEHOG","HERON","HIPPO","HORNET","HORSE","HYENA","IGUANA","JACKAL","JAGUAR","JAY",
       "JELLYFISH","KANGAROO","KOALA","LADYBUG","LEMUR","LEOPARD","LION","LIZARD","LLAMA","LOBSTER",
       "LYNX","MACAW","MANTIS","MOLE","MONKEY","MOOSE","MOSQUITO","MOTH","MOUSE","MULE",
-
-      // Food & Drink (90)
       "ALMOND","APPLE","APRICOT","ARTICHOKE","AVOCADO","BACON","BAGEL","BAGUETTE","BANANA","BARLEY",
       "BASIL","BEEF","BEET","BERRY","BISCUIT","BLUEBERRY","BREAD","BROCCOLI","BROWNIE","BUTTER",
       "CABBAGE","CAKE","CARAMEL","CARROT","CASHEW","CELERY","CEREAL","CHEESE","CHERRY","CHESTNUT",
-      "CHICKEN","CHILI","CHOCOLATE","CIDER","CINNAMON","COCONUT","COFFEE","COOKIE","CORN","CRACKER",
-      "CRANBERRY","CREAM","CROISSANT","CUCUMBER","CURRY","DONUT","DOUGH","DUMPLING","EGG","ESPRESSO",
-      "FIG","GARLIC","GINGER","GRAPE","GRAPEFRUIT","GRAVY","HAM","HAZELNUT","HONEY","HUMMUS",
-      "JAM","JUICE","KALE","KETCHUP","KIWI","LEMON","LENTIL","LETTUCE","LIME","MANGO",
-      "MAPLE","MELON","MILK","MINT","MUFFIN","MUSHROOM","MUSTARD","NOODLE","NUTMEG","OATMEAL",
-      "OLIVE","OMELET","ONION","ORANGE","OYSTER","PANCAKE","PAPAYA","PASTA","PEACH","PEANUT",
-
-      // Household & Everyday Objects (90)
-      "ALARM","APRON","ASHTRAY","BACKPACK","BAG","BASKET","BATTERY","BED","BELL","BENCH",
-      "BLANKET","BLENDER","BOOK","BOOKSHELF","BOOT","BOTTLE","BOWL","BOX","BRACELET","BROOM",
-      "BRUSH","BUCKET","BULB","BUTTON","CABINET","CALENDAR","CANDLE","CANVAS","CARPET","CHAIR",
-      "CHALK","CHARGER","CHEST","CLOCK","COASTER","COAT","COMB","COMFORTER","CONTAINER","COUCH",
-      "CURTAIN","CUSHION","DISH","DOOR","DOORKNOB","DRAWER","DRESSER","DRYER","DUSTER","ENVELOPE",
-      "FAN","FAUCET","FILE","FLASK","FOLDER","FORK","FRAME","FREEZER","FRIDGE","FUNNEL",
-      "GLASS","GLOVE","HANGER","HAMPER","IRON","JAR","JUG","KETTLE","KEY","KNIFE",
-      "KNOB","LAMP","LATCH","LAUNDRY","LID","LOCK","LUGGAGE","MAT","MATTRESS","MIRROR",
-      "MOP","MUG","NAIL","NAPKIN","NEEDLE","NOTEBOOK","OPENER","OVEN","PADLOCK","PAIL",
-
-      // Nature & Outdoors (90)
-      "ACORN","ASH","AVALANCHE","BAY","BEACH","BLOSSOM","BOULDER","BRANCH","BREEZE","BROOK",
-      "BRUSHWOOD","BUSH","CACTUS","CANYON","CAPE","CAVE","CLIFF","CLOUD","CLOVER","COAST",
-      "CORAL","CRATER","CREEK","CREST","CRYSTAL","DEW","DUNE","ECLIPSE","EMBER","ESTUARY",
-      "FERN","FIELD","FJORD","FLAME","FLOOD","FLOWER","FOG","FOREST","FOSSIL","FROST",
-      "GEYSER","GLACIER","GLEN","GORGE","GRASS","GROVE","GULF","HAIL","HARBOR","HILL",
-      "HORIZON","ICE","ICEBERG","ISLAND","IVY","JUNGLE","LAGOON","LAKE","LAVA","LEAF",
-      "LIGHTNING","LILY","LOG","MEADOW","MESA","METEOR","MIST","MOSS","MOUNTAIN","MUD",
-      "OASIS","OCEAN","PEBBLE","PENINSULA","PINE","POND","PRAIRIE","RAIN","RAINBOW","REEF",
-      "RIDGE","RIVER","ROCK","ROOT","SAND","SAVANNA","SEA","SEED","SHADE","SHORE",
-
-      // Tools, Tech & Vehicles (90)
-      "AIRPLANE","AMBULANCE","ANCHOR","ANTENNA","ANVIL","AXE","BALLOON","BARGE","BIKE","BLADE",
-      "BOAT","BOLT","BRAKE","BULLDOZER","BUS","CABLE","CAMERA","CANNON","CANOE","CAR",
-      "CARGO","CHISEL","CIRCUIT","COMPASS","CONSOLE","CRANE","DRILL","DRONE","ENGINE","FERRY",
-      "FLIGHT","FORKLIFT","FURNACE","GEAR","GENERATOR","GLIDER","HAMMER","HARPOON","HELICOPTER","HELMET",
-      "HOOK","HOSE","HOVERCRAFT","HYDRANT","JACK","JET","KAYAK","KEYBOARD","KILN","LADDER",
-      "LASER","LATCHKEY","LEVER","LOCOMOTIVE","LOOM","MAGNET","MICROPHONE","MICROSCOPE","MODEM","MOTOR",
-      "MOTORCYCLE","MOUSE","MUFFLER","OAR","PAD","PEDAL","PENDULUM","PHONE","PICKAXE","PIPE",
-      "PISTON","PLANE","PLIERS","PLOW","POD","PRINTER","PROPELLER","PULLEY","PUMP","RADAR",
-      "RADIO","RAFT","RAIL","RAM","RATCHET","REACTOR","RECEIVER","REMOTE","RIG","ROCKET",
-
-      // Places, Buildings & Landmarks (90)
-      "ABBEY","AIRPORT","ALLEY","AMPHITHEATER","APARTMENT","AQUARIUM","ARCADE","ARENA","ATTIC","BAKERY",
-      "BALCONY","BANK","BARN","BASEMENT","BAZAAR","BEACHHOUSE","BELFRY","BISTRO","BUNKER","CABIN",
-      "CAFE","CAGE","CAMPUS","CANAL","CASTLE","CATHEDRAL","CELLAR","CHAPEL","CHATEAU","CHURCH",
-      "CINEMA","CITADEL","CLINIC","CLOISTER","COLOSSEUM","CONSERVATORY","COURTYARD","DOCK","DOME","EMBASSY",
-      "FACTORY","FARM","FORTRESS","FOUNTAIN","GALLERY","GARAGE","GAZEBO","GYM","HANGAR","HARBORFRONT",
-      "HOSPITAL","HOSTEL","HOTEL","HUT","IGLOO","INN","JAIL","KIOSK","LAB","LAUNDROMAT",
-      "LIBRARY","LIGHTHOUSE","MANOR","MANSION","MARKET","MONASTERY","MONUMENT","MOSQUE","MUSEUM","ORCHARD",
-      "PALACE","PARK","PAVILION","PIER","PLANETARIUM","PLAZA","PORT","PRISON","PUB","PYRAMID",
-      "RANCH","RESORT","RUINS","SANCTUARY","SAUNA","SCHOOL","SHED","SHELTER","SHRINE","SILO",
-
-      // Fantasy, Arts & Objects (90)
-      "ALTAR","AMULET","ARCH","ARMOR","ARROW","ATLAS","BANNER","BARREL","BEACON","BELLFLOWER",
-      "BLADEWORK","BOOKMARK","BOW","BRASS","BRONZE","BUST","CANDELABRA","CAPELET","CARD","CAROUSEL",
-      "CAULDRON","CHALICE","CHARM","CHESS","CHIME","CLOAK","COIN","COLLAR","COSTUME","CROWN",
-      "DAGGER","DAISY","DECK","DIADEM","DICE","DRUM","DUEL","ELIXIR","EMBLEM","EMERALD",
-      "FANFARE","FANG","FEATHER","FIFE","FLAG","FLUTE","FOIL","FOUNTAINPEN","GAUNTLET","GEM",
-      "GLOBE","GOBLET","GONG","GRAIL","GRIMOIRE","GUITAR","HALBERD","HARP","HELM","HOURGLASS",
-      "IDOL","INKWELL","INSTRUMENT","IVORY","JEWEL","LANTERN","LUTE","LYRE","MALLET","MASK",
-      "MEDAL","MEDALLION","MONOCLE","MOSAIC","MURAL","NECKLACE","OBELISK","ORB","PAINTING","PALETTE",
-      "PARCHMENT","PENDANT","PIANO","POTION","QUILL","RELIC","RIBBON","RING","SCROLL","SHIELD"
+      "CHILI","CHOCOLATE","CIDER","CINNAMON","COCONUT","COFFEE","COOKIE","CORN","CRACKER","CRANBERRY",
+      "CREAM","CROISSANT","CUCUMBER","CURRY","DONUT","DOUGH","DUMPLING","EGG","ESPRESSO","FIG",
+      "GARLIC","GINGER","GRAPE","GRAPEFRUIT","GRAVY","HAM","HAZELNUT","HONEY","HUMMUS","JAM",
+      "JUICE","KALE","KETCHUP","KIWI","LEMON","LENTIL","LETTUCE","LIME","MANGO","MAPLE",
+      "MELON","MILK","MINT","MUFFIN","MUSHROOM","MUSTARD","NOODLE","NUTMEG","OATMEAL","OLIVE",
+      "OMELET","ONION","ORANGE","OYSTER","PANCAKE","PAPAYA","PASTA","PEACH","PEANUT","ALARM",
+      "APRON","ASHTRAY","BACKPACK","BAG","BASKET","BATTERY","BED","BELL","BENCH","BLANKET",
+      "BLENDER","BOOK","BOOKSHELF","BOOT","BOTTLE","BOWL","BOX","BRACELET","BROOM","BRUSH",
+      "BUCKET","BULB","BUTTON","CABINET","CALENDAR","CANDLE","CANVAS","CARPET","CHAIR","CHALK",
+      "CHARGER","CHEST","CLOCK","COASTER","COAT","COMB","COMFORTER","CONTAINER","COUCH","CURTAIN",
+      "CUSHION","DISH","DOOR","DOORKNOB","DRAWER","DRESSER","DRYER","DUSTER","ENVELOPE","FAN",
+      "FAUCET","FILE","FLASK","FOLDER","FORK","FRAME","FREEZER","FRIDGE","FUNNEL","GLASS",
+      "GLOVE","HANGER","HAMPER","IRON","JAR","JUG","KETTLE","KEY","KNIFE","KNOB",
+      "LAMP","LATCH","LAUNDRY","LID","LOCK","LUGGAGE","MAT","MATTRESS","MIRROR","MOP",
+      "MUG","NAIL","NAPKIN","NEEDLE","NOTEBOOK","OPENER","OVEN","PADLOCK","PAIL","ACORN",
+      "ASH","AVALANCHE","BAY","BEACH","BLOSSOM","BOULDER","BRANCH","BREEZE","BROOK","BRUSHWOOD",
+      "BUSH","CACTUS","CANYON","CAPE","CAVE","CLIFF","CLOUD","CLOVER","COAST","CORAL",
+      "CRATER","CREEK","CREST","CRYSTAL","DEW","DUNE","ECLIPSE","EMBER","ESTUARY","FERN",
+      "FIELD","FJORD","FLAME","FLOOD","FLOWER","FOG","FOREST","FOSSIL","FROST","GEYSER",
+      "GLACIER","GLEN","GORGE","GRASS","GROVE","GULF","HAIL","HARBOR","HILL","HORIZON",
+      "ICE","ICEBERG","ISLAND","IVY","JUNGLE","LAGOON","LAKE","LAVA","LEAF","LIGHTNING",
+      "LILY","LOG","MEADOW","MESA","METEOR","MIST","MOSS","MOUNTAIN","MUD","OASIS",
+      "OCEAN","PEBBLE","PENINSULA","PINE","POND","PRAIRIE","RAIN","RAINBOW","REEF","RIDGE",
+      "RIVER","ROCK","ROOT","SAND","SAVANNA","SEA","SEED","SHADE","SHORE","AIRPLANE",
+      "AMBULANCE","ANCHOR","ANTENNA","ANVIL","AXE","BALLOON","BARGE","BIKE","BLADE","BOAT",
+      "BOLT","BRAKE","BULLDOZER","BUS","CABLE","CAMERA","CANNON","CANOE","CAR","CARGO",
+      "CHISEL","CIRCUIT","COMPASS","CONSOLE","DRILL","DRONE","ENGINE","FERRY","FLIGHT","FORKLIFT",
+      "FURNACE","GEAR","GENERATOR","GLIDER","HAMMER","HARPOON","HELICOPTER","HELMET","HOOK","HOSE",
+      "HOVERCRAFT","HYDRANT","JACK","JET","KAYAK","KEYBOARD","KILN","LADDER","LASER","LATCHKEY",
+      "LEVER","LOCOMOTIVE","LOOM","MAGNET","MICROPHONE","MICROSCOPE","MODEM","MOTOR","MOTORCYCLE","MUFFLER",
+      "OAR","PAD","PEDAL","PENDULUM","PHONE","PICKAXE","PIPE","PISTON","PLANE","PLIERS",
+      "PLOW","POD","PRINTER","PROPELLER","PULLEY","PUMP","RADAR","RADIO","RAFT","RAIL",
+      "RAM","RATCHET","REACTOR","RECEIVER","REMOTE","RIG","ROCKET","ABBEY","AIRPORT","ALLEY",
+      "AMPHITHEATER","APARTMENT","AQUARIUM","ARCADE","ARENA","ATTIC","BAKERY","BALCONY","BANK","BARN",
+      "BASEMENT","BAZAAR","BEACHHOUSE","BELFRY","BISTRO","BUNKER","CABIN","CAFE","CAGE","CAMPUS",
+      "CANAL","CASTLE","CATHEDRAL","CELLAR","CHAPEL","CHATEAU","CHURCH","CINEMA","CITADEL","CLINIC",
+      "CLOISTER","COLOSSEUM","CONSERVATORY","COURTYARD","DOCK","DOME","EMBASSY","FACTORY","FARM","FORTRESS",
+      "FOUNTAIN","GALLERY","GARAGE","GAZEBO","GYM","HANGAR","HARBORFRONT","HOSPITAL","HOSTEL","HOTEL",
+      "HUT","IGLOO","INN","JAIL","KIOSK","LAB","LAUNDROMAT","LIBRARY","LIGHTHOUSE","MANOR",
+      "MANSION","MARKET","MONASTERY","MONUMENT","MOSQUE","MUSEUM","ORCHARD","PALACE","PARK","PAVILION",
+      "PIER","PLANETARIUM","PLAZA","PORT","PRISON","PUB","PYRAMID","RANCH","RESORT","RUINS",
+      "SANCTUARY","SAUNA","SCHOOL","SHED","SHELTER","SHRINE","SILO","ALTAR","AMULET","ARCH",
+      "ARMOR","ARROW","ATLAS","BANNER","BARREL","BEACON","BELLFLOWER","BLADEWORK","BOOKMARK","BOW",
+      "BRASS","BRONZE","BUST","CANDELABRA","CAPELET","CARD","CAROUSEL","CAULDRON","CHALICE","CHARM",
+      "CHESS","CHIME","CLOAK","COIN","COLLAR","COSTUME","CROWN","DAGGER","DAISY","DECK",
+      "DIADEM","DICE","DRUM","DUEL","ELIXIR","EMBLEM","EMERALD","FANFARE","FANG","FEATHER",
+      "FIFE","FLAG","FLUTE","FOIL","FOUNTAINPEN","GAUNTLET","GEM","GLOBE","GOBLET","GONG",
+      "GRAIL","GRIMOIRE","GUITAR","HALBERD","HARP","HELM","HOURGLASS","IDOL","INKWELL","INSTRUMENT",
+      "IVORY","JEWEL","LANTERN","LUTE","LYRE","MALLET","MASK","MEDAL","MEDALLION","MONOCLE",
+      "MOSAIC","MURAL","NECKLACE","OBELISK","ORB","PAINTING","PALETTE","PARCHMENT","PENDANT","PIANO",
+      "POTION","QUILL","RELIC","RIBBON","RING","SCROLL","SHIELD","BUCK","FAWN","FLY",
+      "FOAL","SEAL","SKUNK","STAG","SWALLOW","TICK","TURKEY","WHALE","BAND","BAR",
+      "BEAM","BIT","BLOCK","BRACE","BRIDGE","BUCKLE","CASE","CAST","CHAIN","CHECK",
+      "CHIP","CLUB","COIL","CORD","CRANK","DIE","DRAFT","HANDLE","HATCH","KNOT",
+      "LACE","LEAD","MATCH","MINE","MOUNT","NET","NOTE","NUT","PAN","PEG",
+      "PICK","PITCH","PLATE","PLUG","POCKET","POLE","POST","POT","PRESS","PUNCH",
+      "RACK","RAKE","REEL","ROLL","SAFE","SAW","SCALE","SCREW","SHAFT","SHELL",
+      "SINK","SLIDE","SLING","SOCKET","SPADE","SPIKE","SPRING","SQUASH","STAFF","STAGE",
+      "STALK","STAMP","STAND","STICK","STOCK","STRAIN","STRAP","STROKE","STUD","TABLE",
+      "TACK","TAG","TANK","TAP","TIE","TIP","TOAST","TOP","TORCH","TRACK",
+      "TRAIN","TRAP","TRIP","TRUNK","TUBE","VAULT","WATCH","WAVE","WELL","WHEEL",
+      "WHIP","WIND","WING","YARD","ARM","BACK","BODY","CALF","EYE","FACE",
+      "FOOT","HAND","HEAD","HEEL","KNEE","NECK","PALM","PUPIL","RIB","SHOULDER",
+      "SOLE","SPINE","TEMPLE","TONGUE","TOOTH","BASE","BEAT","BILL","BOARD","BOND",
+      "BOUND","BREAK","CAMP","CAP","CELL","CHANGE","CHARGE","CIRCLE","CLASS","CLEAR",
+      "CLOSE","COACH","CODE","COURT","COVER","CRASH","CROSS","CURRENT","CUT","DATE",
+      "DEGREE","DIAMOND","DIVE","DRAW","DROP","DUST","END","FAIR","FALL","FAST",
+      "FAULT","FENCE","FIGURE","FINE","FIRE","FIRM","FLAT","FLOAT","FOLD","FORCE",
+      "FORM","FOUL","GRADE","GROUND","GUARD","HOLD","HOLE","HOST","JUDGE","JUMP",
+      "KIND","LAP","LAST","LAUNCH","LEFT","LETTER","LIE","LIFT","LIGHT","LINE",
+      "LINK","LIST","LOAD","LOAF","LOOK","LOT","MARK","MASS","MATTER","MEAN",
+      "MEASURE","MIND","MISS","MODEL","MOLD","MOVE","ORDER","PACE","PACK","PAGE",
+      "PAIR","PART","PASS","PAST","PATCH","PAY","PEAK","PEN","PHASE","PIECE",
+      "PILE","PIN","PINT","PLACE","PLAN","PLANT","PLAY","PLOT","POINT","POOL",
+      "POUND","POWER","PRIDE","PRINT","PROOF","PULL","QUARTER","RACE","RANGE","RANK",
+      "RATE","REACH","RECORD","REST","RIDE","RIGHT","RISE","ROUND","ROW","RULE",
+      "RUN","RUSH","SAVE","SCORE","SCREEN","SEASON","SEAT","SECOND","SENSE","SERIES",
+      "SET","SHAPE","SHARE","SHEET","SHIFT","SHOCK","SHOT","SHOW","SIDE","SIGN",
+      "SIZE","SLIP","SMART","SMASH","SMOKE","SNAP","SNOW","SOUND","SPACE","SPARE",
+      "SPARK","SPELL","SPIN","SPIRIT","SPLIT","SPOT","SPREAD","SQUARE","STABLE","STACK",
+      "START","STATE","STAY","STEP","STILL","STOP","STORE","STORM","STORY","STRAIGHT",
+      "STREAM","STRIKE","STRING","STRIP","STUDY","STYLE","SUIT","SUPER","SUPPORT","SWING",
+      "SWITCH","SYSTEM","TAKE","TASTE","TEAR","TELL","TERM","TEST","TIDE","TIME",
+      "TONE","TOTAL","TOUCH","TOUR","TRACE","TRADE","TRAIL","TREAT","TRICK","TRY",
+      "TURN","TWIST","TYPE","VIEW","VOICE","WAIT","WALK","WASH","WASTE","WEAR",
+      "WEIGHT","WHOLE","WILL","WIRE","WISH","WORK","WRAP","WRITE","ZERO","LEEK",
+      "PEPPER","PICKLE","PLUM","SAGE","SHAKE","SPAM","SUB","TART"
     ];
 
     const PLAYER_COLORS = [
@@ -786,7 +982,9 @@
       "#ec4899"  // P6 Pink
     ];
 
-    // Session-only color names (in-memory only, never persisted to storage)
+    const GRID_SIZES = [20, 25, 30];
+
+    // Session-only color names (in-memory only, never persisted to localStorage)
     const colorNames = ["", "", "", "", "", ""];
 
     function getColorLabel(playerNum) {
@@ -794,6 +992,7 @@
       return custom || ("Player " + playerNum);
     }
 
+    // FNV-1a 32-bit hash
     function fnv1a(str) {
       let h = 0x811c9dc5;
       for (let i = 0; i < str.length; i++) {
@@ -803,6 +1002,7 @@
       return h >>> 0;
     }
 
+    // Mulberry32 PRNG
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -823,23 +1023,172 @@
       return copy;
     }
 
+    // Returns 0-365 day of year
+    function getDayOfYear(date = new Date()) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = date - start + (start.getTimezoneOffset() - date.getTimezoneOffset()) * 60000;
+      const day = Math.floor(diff / 86400000) - 1;
+      return Math.max(0, Math.min(365, day));
+    }
+
+    // Auto-generates readable seed word from current time (YYYYMMDDHHmm)
+    function generateSeedWordFromTime() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const mo = String(now.getMonth() + 1).padStart(2, "0");
+      const da = String(now.getDate()).padStart(2, "0");
+      const h = String(now.getHours()).padStart(2, "0");
+      const mi = String(now.getMinutes()).padStart(2, "0");
+      const timeKey = `${y}${mo}${da}${h}${mi}`;
+      return WORD_LIST[fnv1a(timeKey) % WORD_LIST.length];
+    }
+
+    // Encodes (seedWord, totalPlayers, gridSize, dayOfYear 0-365) -> "SEEDWORD ####"
+    function encodeJoinCode(seedWord, totalPlayers, gridSize, dayOfYear = getDayOfYear()) {
+      const cleanWord = seedWord.trim().toUpperCase().replace(/\s+/g, "");
+      const pIdx = totalPlayers - 2; // 0..4
+      const sIdx = GRID_SIZES.indexOf(gridSize); // 0..2
+      const d = Math.max(0, Math.min(365, dayOfYear)); // 0..365
+      const num = (pIdx * 3 + sIdx) * 366 + d; // 0..5489
+      return `${cleanWord} ${String(num).padStart(4, "0")}`;
+    }
+
+    // Decodes "SEEDWORD ####" -> { seedWord, totalPlayers, gridSize, dayOfYear }
+    function decodeJoinCode(code) {
+      const match = code.trim().toUpperCase().match(/^([A-Z0-9_-]+)\s+(\d{4})$/);
+      if (!match) return null;
+
+      const seedWord = match[1];
+      const num = parseInt(match[2], 10);
+      if (num < 0 || num >= 5 * 3 * 366) return null;
+
+      const dayOfYear = num % 366;
+      const settings = Math.floor(num / 366);
+      const sizeIdx = settings % 3;
+      const pIdx = Math.floor(settings / 3);
+
+      if (pIdx < 0 || pIdx > 4 || sizeIdx < 0 || sizeIdx > 2) return null;
+
+      return {
+        seedWord,
+        totalPlayers: pIdx + 2,
+        gridSize: GRID_SIZES[sizeIdx],
+        dayOfYear
+      };
+    }
+
+    function getGameSeed(decoded) {
+      return fnv1a(`${decoded.seedWord}|${decoded.totalPlayers}|${decoded.gridSize}|${decoded.dayOfYear}`);
+    }
+
+    function getNextRoundCode(currentCode) {
+      const decoded = decodeJoinCode(currentCode);
+      if (!decoded) return null;
+      const currentSeed = getGameSeed(decoded);
+      const nextSeed = fnv1a(`${currentSeed}|NEXT`);
+      const nextWord = WORD_LIST[nextSeed % WORD_LIST.length];
+      return encodeJoinCode(nextWord, decoded.totalPlayers, decoded.gridSize, decoded.dayOfYear);
+    }
+
+    // URL Hash helpers
+    function buildJoinUrl(joinCode) {
+      const url = new URL(window.location.href);
+      url.hash = encodeURIComponent(joinCode.trim().toUpperCase());
+      return url.toString();
+    }
+
+    function getCodeFromUrl() {
+      const rawHash = window.location.hash.replace(/^#/, "");
+      if (!rawHash) return "";
+      try {
+        return decodeURIComponent(rawHash).trim().toUpperCase();
+      } catch {
+        return rawHash.trim().toUpperCase();
+      }
+    }
+
+    // Fallback-safe clipboard copy (works inside iFrames)
+    function copyTextToClipboard(text, btn, defaultLabel) {
+      const finish = () => {
+        const prev = defaultLabel || btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      };
+
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          finish();
+        } catch {
+          btn.textContent = "Copy failed";
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1400);
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(finish).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    // App State
+    let createPlayerCount = 4;
+    let createGridSize = 30;
+    let createJoinCode = "";
+    let createMyPlayer = 1;
+
+    let joinDecoded = null;
+    let joinMyPlayer = 1;
+
+    let activeJoinCode = "";
     let playerCount = 4;
+    let gridSize = 30;
+    let dayOfYear = 0;
     let myPlayer = 1;
-    let gameWord = "";
     let boardWords = [];
     let assignedWords = [];
     let secretWord = "";
     let highlightHidden = false;
-    let activeView = "all"; // "all" (aggregate) or player number 1..6
+    let activeView = "all"; // "all" or 1..playerCount
     let perPlayerEliminated = [];
     let editingPlayerNum = null;
 
+    // DOM References
     const setupScreen = document.getElementById("setup-screen");
     const gameScreen = document.getElementById("game-screen");
-    const gameInput = document.getElementById("game-input");
-    const countRow = document.getElementById("count-row");
-    const playerRow = document.getElementById("player-row");
-    const startBtn = document.getElementById("start-btn");
+    const tabCreate = document.getElementById("tab-create");
+    const tabJoin = document.getElementById("tab-join");
+    const panelCreate = document.getElementById("panel-create");
+    const panelJoin = document.getElementById("panel-join");
+
+    const createCountRow = document.getElementById("create-count-row");
+    const createSizeRow = document.getElementById("create-size-row");
+    const generateLobbyBtn = document.getElementById("generate-lobby-btn");
+    const createdLobbyDetails = document.getElementById("created-lobby-details");
+    const createdCodeDisplay = document.getElementById("created-code-display");
+    const copyCodeBtn = document.getElementById("copy-code-btn");
+    const copyLinkBtn = document.getElementById("copy-link-btn");
+    const createPlayerRow = document.getElementById("create-player-row");
+    const createStartBtn = document.getElementById("create-start-btn");
+
+    const joinCodeInput = document.getElementById("join-code-input");
+    const decodedInfo = document.getElementById("decoded-info");
+    const decodedPlayers = document.getElementById("decoded-players");
+    const decodedSize = document.getElementById("decoded-size");
+    const joinError = document.getElementById("join-error");
+    const joinPlayerSection = document.getElementById("join-player-section");
+    const joinPlayerRow = document.getElementById("join-player-row");
+    const joinStartBtn = document.getElementById("join-start-btn");
+
     const playerSwatch = document.getElementById("player-swatch");
     const playerTitle = document.getElementById("player-title");
     const editNameBtn = document.getElementById("edit-name-btn");
@@ -850,46 +1199,243 @@
     const wordGrid = document.getElementById("word-grid");
     const checkBtn = document.getElementById("check-btn");
     const checkFeedback = document.getElementById("check-feedback");
+
     const nameModal = document.getElementById("name-modal");
     const nameSwatch = document.getElementById("name-swatch");
     const nameModalTitle = document.getElementById("name-modal-title");
     const nameInput = document.getElementById("name-input");
     const cancelNameBtn = document.getElementById("cancel-name-btn");
     const saveNameBtn = document.getElementById("save-name-btn");
+
     const winScreen = document.getElementById("win-screen");
     const winWords = document.getElementById("win-words");
+    const nextRoundBtn = document.getElementById("next-round-btn");
     const keepPlayingBtn = document.getElementById("keep-playing-btn");
     const winNewGameBtn = document.getElementById("win-new-game-btn");
 
-    function renderPlayerSelector() {
-      if (myPlayer > playerCount) myPlayer = playerCount;
-      playerRow.innerHTML = "";
-      for (let p = 1; p <= playerCount; p++) {
+    // Lobby Tab Switching
+    function switchLobbyMode(mode) {
+      const isCreate = mode === "create";
+      tabCreate.classList.toggle("active", isCreate);
+      tabJoin.classList.toggle("active", !isCreate);
+      panelCreate.classList.toggle("hidden", !isCreate);
+      panelJoin.classList.toggle("hidden", isCreate);
+    }
+
+    tabCreate.addEventListener("click", () => switchLobbyMode("create"));
+    tabJoin.addEventListener("click", () => switchLobbyMode("join"));
+
+    // Reusable Player Seat Selector
+    function renderSeatSelector(container, count, selectedPlayer, onSelect) {
+      container.innerHTML = "";
+      for (let p = 1; p <= count; p++) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "player-btn" + (p === myPlayer ? " active" : "");
+        btn.className = "player-btn" + (p === selectedPlayer ? " active" : "");
         btn.textContent = p;
-        if (p === myPlayer) {
+        if (p === selectedPlayer) {
           btn.style.background = PLAYER_COLORS[p - 1];
         }
-        btn.addEventListener("click", () => {
-          myPlayer = p;
-          renderPlayerSelector();
-        });
-        playerRow.appendChild(btn);
+        btn.addEventListener("click", () => onSelect(p));
+        container.appendChild(btn);
       }
     }
 
-    countRow.addEventListener("click", (e) => {
+    // Create Lobby Controls
+    createCountRow.addEventListener("click", (e) => {
       const btn = e.target.closest(".pill-btn");
       if (!btn) return;
-      playerCount = parseInt(btn.dataset.count, 10);
-      countRow.querySelectorAll(".pill-btn").forEach((b) => {
+      createPlayerCount = parseInt(btn.dataset.count, 10);
+      createCountRow.querySelectorAll(".pill-btn").forEach((b) => {
         b.classList.toggle("active", b === btn);
       });
-      renderPlayerSelector();
+      if (createMyPlayer > createPlayerCount) createMyPlayer = createPlayerCount;
+      if (createJoinCode) {
+        updateCreatedCodeFromCurrentSettings();
+      }
     });
 
+    createSizeRow.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      createGridSize = parseInt(btn.dataset.size, 10);
+      createSizeRow.querySelectorAll(".pill-btn").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      if (createJoinCode) {
+        updateCreatedCodeFromCurrentSettings();
+      }
+    });
+
+    function updateCreatedCodeFromCurrentSettings() {
+      const existing = decodeJoinCode(createJoinCode);
+      const seedWord = existing ? existing.seedWord : generateSeedWordFromTime();
+      const doy = existing ? existing.dayOfYear : getDayOfYear();
+      createJoinCode = encodeJoinCode(seedWord, createPlayerCount, createGridSize, doy);
+      createdCodeDisplay.textContent = createJoinCode;
+      renderSeatSelector(createPlayerRow, createPlayerCount, createMyPlayer, (p) => {
+        createMyPlayer = p;
+        renderSeatSelector(createPlayerRow, createPlayerCount, createMyPlayer, arguments.callee);
+      });
+    }
+
+    function renderCreateSeatButtons() {
+      renderSeatSelector(createPlayerRow, createPlayerCount, createMyPlayer, (p) => {
+        createMyPlayer = p;
+        renderCreateSeatButtons();
+      });
+    }
+
+    generateLobbyBtn.addEventListener("click", () => {
+      const seedWord = generateSeedWordFromTime();
+      const doy = getDayOfYear();
+      createJoinCode = encodeJoinCode(seedWord, createPlayerCount, createGridSize, doy);
+      createdCodeDisplay.textContent = createJoinCode;
+      createdLobbyDetails.classList.remove("hidden");
+      if (createMyPlayer > createPlayerCount) createMyPlayer = createPlayerCount;
+      renderCreateSeatButtons();
+    });
+
+    copyCodeBtn.addEventListener("click", () => {
+      if (!createJoinCode) return;
+      copyTextToClipboard(createJoinCode, copyCodeBtn, "Copy Code");
+    });
+
+    copyLinkBtn.addEventListener("click", () => {
+      if (!createJoinCode) return;
+      copyTextToClipboard(buildJoinUrl(createJoinCode), copyLinkBtn, "Copy Link");
+    });
+
+    createStartBtn.addEventListener("click", () => {
+      if (!createJoinCode) return;
+      startGameFromCode(createJoinCode, createMyPlayer);
+    });
+
+    // Join Lobby Controls
+    function renderJoinSeatButtons() {
+      if (!joinDecoded) return;
+      renderSeatSelector(joinPlayerRow, joinDecoded.totalPlayers, joinMyPlayer, (p) => {
+        joinMyPlayer = p;
+        renderJoinSeatButtons();
+      });
+    }
+
+    function handleJoinCodeInput() {
+      const raw = joinCodeInput.value.trim().toUpperCase();
+      if (!raw) {
+        joinDecoded = null;
+        decodedInfo.classList.add("hidden");
+        joinPlayerSection.classList.add("hidden");
+        joinError.textContent = "";
+        joinStartBtn.disabled = true;
+        return;
+      }
+
+      const decoded = decodeJoinCode(raw);
+      if (!decoded) {
+        joinDecoded = null;
+        decodedInfo.classList.add("hidden");
+        joinPlayerSection.classList.add("hidden");
+        joinError.textContent = "Format: SEEDWORD ####";
+        joinStartBtn.disabled = true;
+        return;
+      }
+
+      joinDecoded = decoded;
+      joinError.textContent = "";
+      decodedPlayers.textContent = `${decoded.totalPlayers} Players`;
+      decodedSize.textContent = `${decoded.gridSize} Words`;
+      decodedInfo.classList.remove("hidden");
+      joinPlayerSection.classList.remove("hidden");
+      if (joinMyPlayer > decoded.totalPlayers) joinMyPlayer = decoded.totalPlayers;
+      renderJoinSeatButtons();
+      joinStartBtn.disabled = false;
+    }
+
+    joinCodeInput.addEventListener("input", handleJoinCodeInput);
+
+    joinStartBtn.addEventListener("click", () => {
+      if (!joinDecoded) return;
+      const normalizedCode = encodeJoinCode(
+        joinDecoded.seedWord,
+        joinDecoded.totalPlayers,
+        joinDecoded.gridSize,
+        joinDecoded.dayOfYear
+      );
+      startGameFromCode(normalizedCode, joinMyPlayer);
+    });
+
+    // URL Hash Hydration
+    function applyInviteFromUrl() {
+      const code = getCodeFromUrl();
+      if (!code) return;
+      const decoded = decodeJoinCode(code);
+      if (!decoded) return;
+
+      joinCodeInput.value = encodeJoinCode(
+        decoded.seedWord,
+        decoded.totalPlayers,
+        decoded.gridSize,
+        decoded.dayOfYear
+      );
+      switchLobbyMode("join");
+      handleJoinCodeInput();
+    }
+
+    window.addEventListener("DOMContentLoaded", applyInviteFromUrl);
+    window.addEventListener("hashchange", () => {
+      if (gameScreen.classList.contains("hidden")) {
+        applyInviteFromUrl();
+      }
+    });
+
+    // Start / Restart Game
+    function startGameFromCode(code, chosenPlayer) {
+      const decoded = decodeJoinCode(code);
+      if (!decoded) return;
+
+      activeJoinCode = encodeJoinCode(
+        decoded.seedWord,
+        decoded.totalPlayers,
+        decoded.gridSize,
+        decoded.dayOfYear
+      );
+      playerCount = decoded.totalPlayers;
+      gridSize = decoded.gridSize;
+      dayOfYear = decoded.dayOfYear;
+      myPlayer = Math.max(1, Math.min(playerCount, chosenPlayer));
+
+      // Keep URL hash synced with current game
+      try {
+        window.location.hash = encodeURIComponent(activeJoinCode);
+      } catch {}
+
+      const seed = getGameSeed(decoded);
+      const rng = mulberry32(seed);
+
+      boardWords = shuffle(WORD_LIST, rng).slice(0, gridSize);
+      const dealOrder = shuffle(boardWords, rng);
+      assignedWords = dealOrder.slice(0, playerCount);
+      secretWord = assignedWords[myPlayer - 1];
+
+      perPlayerEliminated = Array.from({ length: playerCount }, () =>
+        new Array(boardWords.length).fill(false)
+      );
+      activeView = "all";
+      highlightHidden = false;
+      checkFeedback.textContent = "";
+
+      gamePill.textContent = "Game: " + activeJoinCode;
+      updateHeaderDisplay();
+      renderViewBar();
+      renderGrid();
+
+      setupScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      winScreen.classList.add("hidden");
+    }
+
+    // Rename Color Modal (disabled in All view)
     function openNameModal(playerNum) {
       editingPlayerNum = playerNum;
       nameSwatch.style.background = PLAYER_COLORS[playerNum - 1];
@@ -927,6 +1473,7 @@
       if (e.target === nameModal) closeNameModal();
     });
 
+    // View Switcher Bar
     function renderViewBar() {
       viewBar.innerHTML = "";
 
@@ -942,6 +1489,7 @@
       });
       viewBar.appendChild(allBtn);
 
+      // Include every player color INCLUDING the player's own color
       for (let p = 1; p <= playerCount; p++) {
         const pBtn = document.createElement("button");
         pBtn.type = "button";
@@ -965,7 +1513,7 @@
       const clearBtn = document.createElement("button");
       clearBtn.type = "button";
       clearBtn.className = "clear-btn";
-      clearBtn.innerHTML = "<span>🗑</span><span>Clear marks</span>";
+      clearBtn.innerHTML = "<span>Clear marks</span>";
       clearBtn.addEventListener("click", () => {
         if (activeView === "all") {
           for (let p = 0; p < playerCount; p++) {
@@ -1007,6 +1555,9 @@
 
     function renderGrid() {
       wordGrid.innerHTML = "";
+      const rows = Math.ceil(gridSize / 5);
+      wordGrid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+
       const myColor = PLAYER_COLORS[myPlayer - 1];
       const viewColor = activeView === "all" ? null : PLAYER_COLORS[activeView - 1];
 
@@ -1086,39 +1637,7 @@
       }
     }
 
-    function startGame() {
-      const raw = gameInput.value.trim().toUpperCase();
-      if (!raw) {
-        gameInput.focus();
-        return;
-      }
-
-      gameWord = raw;
-      const seed = fnv1a(gameWord);
-      const rng = mulberry32(seed);
-
-      boardWords = shuffle(WORD_LIST, rng).slice(0, 30);
-      const dealOrder = shuffle(boardWords, rng);
-      assignedWords = dealOrder.slice(0, playerCount);
-      secretWord = assignedWords[myPlayer - 1];
-
-      perPlayerEliminated = Array.from({ length: playerCount }, () =>
-        new Array(boardWords.length).fill(false)
-      );
-      activeView = "all";
-      highlightHidden = false;
-      checkFeedback.textContent = "";
-
-      gamePill.textContent = "Game: " + gameWord;
-      updateHeaderDisplay();
-      renderViewBar();
-      renderGrid();
-
-      setupScreen.classList.add("hidden");
-      gameScreen.classList.remove("hidden");
-      winScreen.classList.add("hidden");
-    }
-
+    // Check Answer & Win Screen
     checkBtn.addEventListener("click", () => {
       const remaining = getRemainingWordsInView();
       if (remaining.length !== playerCount) return;
@@ -1141,6 +1660,12 @@
       }
     });
 
+    nextRoundBtn.addEventListener("click", () => {
+      const nextCode = getNextRoundCode(activeJoinCode);
+      if (!nextCode) return;
+      startGameFromCode(nextCode, myPlayer);
+    });
+
     keepPlayingBtn.addEventListener("click", () => {
       winScreen.classList.add("hidden");
     });
@@ -1149,11 +1674,6 @@
       winScreen.classList.add("hidden");
       gameScreen.classList.add("hidden");
       setupScreen.classList.remove("hidden");
-    });
-
-    startBtn.addEventListener("click", startGame);
-    gameInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") startGame();
     });
 
     toggleHighlightBtn.addEventListener("click", () => {
@@ -1166,8 +1686,6 @@
       gameScreen.classList.add("hidden");
       setupScreen.classList.remove("hidden");
     });
-
-    renderPlayerSelector();
   </script>
 </body>
 </html>
