@@ -180,6 +180,12 @@
       padding: 14px 12px 2px;
     }
 
+    .custom-packs-wrap {
+      margin-top: -4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--surface-2);
+    }
+
     .lobby-divider {
       height: 1px;
       background: var(--surface-2);
@@ -716,8 +722,13 @@
           <label>Grid Size</label>
           <div id="gridSizePills" class="pill-row"></div>
 
-          <label>Word Packs (pick 1+)</label>
-          <div id="packPills" class="pill-row"></div>
+          <label>Word Packs</label>
+          <div id="presetPills" class="pill-row"></div>
+
+          <div id="customPacksWrap" class="custom-packs-wrap hidden">
+            <label>Custom Packs (pick 1+)</label>
+            <div id="packPills" class="pill-row"></div>
+          </div>
         </div>
 
         <div class="lobby-divider" role="separator"></div>
@@ -772,7 +783,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.18</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.19</footer>
     </section>
   </div>
 
@@ -808,7 +819,7 @@
   </div>
 
   <script>
-    const BUILD_VERSION = "v1.18";
+    const BUILD_VERSION = "v1.19";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -948,37 +959,67 @@
     ];
 
     const FANTASY_WORDS = [
-      "ALTAR","AMULET","ARCHMAGE","ARROW","ASH","AXE","BANNER","BARREL","BASILISK","BASTION",
-      "BATTLE","BEACON","BLADE","BLOOD","BOW","BRAZIER","BREW","BRONZE","CAULDRON","CHALICE",
-      "CHAMPION","CHIMERA","CITADEL","CLOAK","COIN","COVEN","CROWN","CRYPT","DAGGER","DAWN",
-      "DEMON","DIRE","DOOM","DRAGON","DRAKE","DRUID","DUNGEON","DWARF","ELIXIR","ELF",
-      "EMBER","ENCHANT","FABLE","FANG","FAUN","FEAST","FEY","FLAIL","FLAME","FLASK",
-      "FORGE","GAUNTLET","GEM","GHOUL","GIANT","GOBLIN","GOLEM","GRAIL","GRIMOIRE","HALBERD",
-      "HAMMER","HARPY","HELM","HERALD","HEX","HORDE","HYDRA","IDOL","IMP","IRON",
-      "KILN","KNIGHT","LANTERN","LICH","LORE","MACE","MAGE","MANOR","MANTLE","MEDAL",
-      "MINOTAUR","MIRAGE","MONK","MONSTER","MOON","MYTH","OGRE","OMEN","ORACLE","ORB",
-      "PALADIN","PENDANT","PHOENIX","PILLAR","POTION","QUEST","QUILL","RANGER","RAVEN","REALM",
-      "RELIC","RIFT","RING","ROGUE","RUNE","SCEPTER","SCROLL","SHIELD","SHRIEK","SHRINE",
-      "SIEGE","SKELETON","SKULL","SLAYER","SORCERER","SPEAR","SPELL","SPHINX","SPIRE","STAFF",
-      "STEED","STONE","SWORD","TAVERN","TEMPLAR","THIEF","THRONE","TITAN","TOMB","TOME",
-      "TORCH","TOTEM","TOWER","TROLL","TWILIGHT","UNDEAD","UNICORN","VALKYRIE","VAMPIRE","WARD",
-      "WARLOCK","WRAITH","WYVERN"
+      "ABYSS","ACOLYTE","AETHER","ALCHEMY","ALTAR","AMULET","ANVIL","ARCANE","ARCHER","ARCHMAGE",
+      "ARMOR","ARROW","ASH","AURA","AVATAR","AXE","BANE","BANNER","BANSHEE","BARD",
+      "BARREL","BASILISK","BASTION","BATTLE","BEACON","BEAST","BERSERK","BLADE","BLIGHT","BLOOD",
+      "BOON","BOW","BRAZIER","BREW","BRONZE","BROOCH","BRUTE","BUCKLER","CALDRON","CAMPFIRE",
+      "CANTRIP","CAPE","CARAVAN","CASTLE","CATACOMB","CAULDRON","CAVERN","CENTAUR","CHALICE","CHAMPION",
+      "CHAOS","CHARM","CHIMERA","CHIVALRY","CITADEL","CLERIC","CLOAK","COFFIN","COIN","COMPASS",
+      "CONJURE","CORSAIR","COVEN","CRAG","CREST","CROSSBOW","CROWN","CRUSADE","CRYPT","CRYSTAL",
+      "CURSE","DAGGER","DAWN","DEMON","DIRGE","DIVINE","DOOM","DRAGON","DRAKE","DREAD",
+      "DRUID","DRYAD","DUEL","DUNGEON","DUSK","DWARF","ECLIPSE","ELIXIR","ELF","EMBER",
+      "ENCHANT","ENT","FABLE","FAERIE","FAMILIAR","FANG","FAUN","FEAST","FEY","FIEND",
+      "FLAIL","FLAME","FLASK","FORGE","FORT","FOUNTAIN","FROST","GARGOYLE","GATE","GAUNTLET",
+      "GEM","GHOST","GHOUL","GIANT","GLADE","GLAIVE","GNOME","GOBLIN","GOLEM","GORGON",
+      "GRAIL","GREAVES","GRIFFIN","GRIMOIRE","GROVE","GUARD","GUILD","HALBERD","HAMMER","HARPY",
+      "HAWK","HEALER","HEARTH","HELM","HERALD","HERETIC","HERO","HEX","HILT","HORDE",
+      "HORN","HOUND","HYDRA","IDOL","IMP","INCANT","INFERNO","INN","IRON","JESTER",
+      "JOUST","KEEP","KILN","KING","KNIGHT","KRAKEN","LABYRINTH","LANCE","LANTERN","LEGEND",
+      "LICH","LORE","LYRE","MACE","MAGE","MAGIC","MANA","MANOR","MANTLE","MANTICORE",
+      "MARSH","MAUL","MEDAL","MERFOLK","MIMIC","MINOTAUR","MIRAGE","MIST","MONK","MONSTER",
+      "MOON","MORROW","MUMMY","MYSTIC","MYTH","NECRO","NYMPH","OAK","OATH","OBELISK",
+      "OGRE","OMEN","ORACLE","ORB","ORC","OWL","PALADIN","PARCHMENT","PEGASUS","PENDANT",
+      "PHANTOM","PHOENIX","PIKE","PILLAR","PIXIE","PLAGUE","PORTAL","POTION","PRIEST","PRINCE",
+      "PROPHET","PYRE","QUEST","QUILL","QUIVER","RAID","RANGER","RAPIER","RAVEN","REALM",
+      "RELIC","RIFT","RING","RITUAL","ROGUE","RUIN","RUNE","SABER","SAGE","SAINT",
+      "SATYR","SCALE","SCEPTER","SCOURGE","SCROLL","SCYTHE","SEER","SHADE","SHAMAN","SHIELD",
+      "SHRIEK","SHRINE","SIEGE","SIGIL","SIREN","SKELETON","SKULL","SLAYER","SMITE","SORCERER",
+      "SOUL","SPEAR","SPECTER","SPELL","SPHINX","SPIRE","SPIRIT","SPRITE","SQUIRE","STAFF",
+      "STEED","STONE","SUMMON","SUN","SWAMP","SWORD","TALISMAN","TAVERN","TEMPLAR","THIEF",
+      "THRONE","TITAN","TOMB","TOME","TORCH","TOTEM","TOWER","TRIDENT","TROLL","TWILIGHT",
+      "UNDEAD","UNICORN","VALKYRIE","VAMPIRE","VANGUARD","VIAL","VILLAIN","VISION","WARD","WARLOCK",
+      "WARRIOR","WEREWOLF","WIGHT","WITCH","WIZARD","WOLF","WRAITH","WYRM","WYVERN","ZEALOT"
     ];
 
     const SCIFI_WORDS = [
-      "AIRLOCK","ALIEN","ANDROID","ANOMALY","ANTENNA","ARC","ASTEROID","ATMOS","AURORA","BEACON",
-      "BEAM","BINARY","BIODOME","BLASTER","BRIDGE","CAPSULE","CARGO","CELL","CHIP","CHRONO",
-      "CIRCUIT","CLOAK","CLONE","COLONY","COMET","COMMS","CONSOLE","CORE","COSMOS","CRATER",
-      "CRYO","CYBORG","DATA","DRONE","ECLIPSE","EMP","ENGINE","EXO","EXOSUIT","FACTION",
-      "FIELD","FLEET","FLUX","GALAXY","GATE","GRAVITY","GRID","HABITAT","HATCH","HOLOGRAM",
-      "HULL","HYPER","ION","JET","KERNEL","LASER","LAUNCH","LINK","MANTLE","MATRIX",
-      "MECH","METEOR","MODULE","MOON","MOTION","NANITE","NEBULA","NODE","NOVA","ORBIT",
-      "OUTPOST","OXYGEN","PANEL","PARSEC","PAYLOAD","PHASE","PHOTON","PLASMA","POD","PORTAL",
-      "PROBE","PULSAR","PULSE","QUASAR","RADAR","REACTOR","RELAY","REMOTE","ROVER","SCANNER",
-      "SECTOR","SENSOR","SERVER","SHIELD","SHIP","SHUTTLE","SIGNAL","SILO","SOLAR","SONAR",
-      "SPECTRUM","SPHERE","STAR","STATION","STASIS","SUBSPACE","SYNTH","SYSTEM","TACHYON","TETHER",
-      "THRUSTER","TIME","TITAN","TOKEN","TORPEDO","TRACKER","TURBINE","UPLINK","VACUUM","VECTOR",
-      "VESSEL","VOID","WARP","WAVE","WORMHOLE","ZERO"
+      "AETHER","AIRLOCK","ALIEN","ALLOY","ANDROID","ANOMALY","ANTENNA","ANTIMAT","APEX","ARC",
+      "ARRAY","ASTEROID","ASTRO","ATMOS","ATOM","AUGMENT","AURORA","AUTO","AVATAR","AXIS",
+      "BEACON","BEAM","BINARY","BIODOME","BIOME","BIONIC","BLASTER","BOOST","BRIDGE","BUNKER",
+      "CAPSULE","CARBON","CARGO","CARRIER","CELL","CENTURY","CHAMBER","CHASSIS","CHIP","CHRONO",
+      "CIPHER","CIRCUIT","CITADEL","CLOAK","CLONE","CLOUD","CLUSTER","CODE","COIL","COLONY",
+      "COMET","COMMAND","COMMS","COMPILER","CONDUIT","CONSOLE","CORE","CORONA","COSMOS","CRATER",
+      "CRUISER","CRYO","CYBER","CYBORG","CYCLONE","DATA","DEBRIS","DECK","DEFENSE","DELTA",
+      "DOCK","DOMAIN","DRONE","DRIVE","DYNAMO","ECLIPSE","EMP","EMPIRE","ENERGY","ENGINE",
+      "ENTITY","ENTROPY","EON","EPOCH","EQUATOR","EXO","EXOSUIT","FACTION","FIELD","FILTER",
+      "FISSION","FLARE","FLEET","FLUX","FORCE","FUSION","GALAXY","GAMMA","GATE","GEAR",
+      "GENESIS","GENOME","GIGA","GRAVITY","GRID","GYRO","HABITAT","HANGAR","HARBOR","HATCH",
+      "HAZARD","HELIX","HELMET","HOLO","HOLOGRAM","HORIZON","HULL","HYBRID","HYDRO","HYPER",
+      "IMPULSE","INDEX","INFRA","ION","ISOTOPE","JET","JUMP","KERNEL","KINETIC","LASER",
+      "LAUNCH","LENS","LIGHT","LINK","LOGIC","LUNAR","MACH","MACRO","MAGNET","MAINFRAME",
+      "MANTLE","MARS","MATRIX","MECH","MEGA","MEMORY","MESH","METEOR","MICRO","MINER",
+      "MISSILE","MODEM","MODULE","MONOLITH","MOON","MOTION","MUTANT","NANITE","NANO","NEBULA",
+      "NEURAL","NEUTRON","NEXUS","NITRO","NODE","NOVA","NUCLEAR","OBJECT","OPTIC","ORBIT",
+      "ORIGIN","OUTPOST","OXIDE","OXYGEN","PANEL","PARSEC","PARTICLE","PATCH","PAYLOAD","PHASE",
+      "PHOTON","PILOT","PLASMA","PLATE","POD","PORTAL","POSITRON","POWER","PRISM","PROBE",
+      "PROGRAM","PROTON","PROXY","PULSAR","PULSE","QUANTUM","QUASAR","RADAR","RADIAL","REACTOR",
+      "REBOOT","RELAY","REMOTE","REPLICANT","RIFT","ROBOT","ROCKET","ROVER","SATELLITE","SCANNER",
+      "SECTOR","SENSOR","SERVER","SHIELD","SHIP","SHUTTLE","SIGNAL","SILICON","SILO","SOLAR",
+      "SONAR","SONIC","SPARK","SPECTRUM","SPHERE","SPIRE","STAR","STARSHIP","STASIS","STATIC",
+      "STATION","STEALTH","STELLAR","SUBSPACE","SUN","SURGE","SYNTH","SYSTEM","TACHYON","TARGET",
+      "TECH","TELEPORT","TERMINAL","TERRA","TETHER","THERMAL","THRUSTER","TIME","TITAN","TOKEN",
+      "TORPEDO","TOWER","TRACKER","TRANSIT","TURBINE","TURRET","UPLINK","URANIUM","VACUUM","VALVE",
+      "VECTOR","VELOC","VENT","VESSEL","VIRTUAL","VIRUS","VOID","VOLT","VORTEX","WARP",
+      "WAVE","WEAPON","WORMHOLE","XENO","ZERO","ZONE"
     ];
 
     const WORD_PACKS = [
@@ -992,6 +1033,21 @@
       { id: "scifi", label: "Sci-Fi", bit: 128, words: SCIFI_WORDS }
     ];
     const ALL_PACK_MASK = WORD_PACKS.reduce((m, p) => m | p.bit, 0);
+
+    const BASIC_MASK = 1 | 2 | 4 | 8; // Food + Places + Animals + Objects
+    const PACK_PRESETS = [
+      { id: "basic", label: "Basic", mask: BASIC_MASK },
+      { id: "challenging", label: "Challenging", mask: 16 | BASIC_MASK },
+      { id: "fantasy", label: "Fantasy", mask: 64 | BASIC_MASK },
+      { id: "scifi", label: "Sci-Fi", mask: 128 | 2 | 8 },
+      { id: "nsfw", label: "NSFW", mask: 32 | 1 | 8 },
+      { id: "custom", label: "Custom", mask: null }
+    ];
+
+    function getPresetIdForMask(mask) {
+      const match = PACK_PRESETS.find((p) => p.mask !== null && p.mask === mask);
+      return match ? match.id : "custom";
+    }
 
     function getPackWords(packMask) {
       const seen = new Set();
@@ -1147,7 +1203,8 @@
     let lobbyMode = "join";
     let totalPlayers = 4;
     let gridSize = 25;
-    let packMask = 1 | 2 | 4 | 8;
+    let packMask = BASIC_MASK;
+    let selectedPreset = "basic";
     let myPlayer = 1;
     let activeView = "all";
     let activeJoinCode = "";
@@ -1208,6 +1265,7 @@
     const joinError = document.getElementById("joinError");
     const seatSection = document.getElementById("seatSection");
     const playerPills = document.getElementById("playerPills");
+    const customPacksWrap = document.getElementById("customPacksWrap");
 
     function generateCreatedLobbyCode() {
       const baseDay = getDayOfYear();
@@ -1257,6 +1315,26 @@
         gsWrap.appendChild(b);
       });
 
+      const presetWrap = document.getElementById("presetPills");
+      presetWrap.innerHTML = "";
+      PACK_PRESETS.forEach((preset) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `pill-btn ${selectedPreset === preset.id ? "active" : ""}`;
+        b.textContent = preset.label;
+        b.onclick = () => {
+          selectedPreset = preset.id;
+          if (preset.mask !== null) {
+            packMask = preset.mask;
+          }
+          renderLobbyPills();
+          if (lobbyMode === "create") generateCreatedLobbyCode();
+        };
+        presetWrap.appendChild(b);
+      });
+
+      customPacksWrap.classList.toggle("hidden", selectedPreset !== "custom");
+
       const pkWrap = document.getElementById("packPills");
       pkWrap.innerHTML = "";
       WORD_PACKS.forEach((pack) => {
@@ -1269,6 +1347,7 @@
           const next = packMask ^ pack.bit;
           if (next === 0) return;
           packMask = next;
+          selectedPreset = "custom";
           renderLobbyPills();
           if (lobbyMode === "create") generateCreatedLobbyCode();
         };
@@ -1313,6 +1392,7 @@
           totalPlayers = decoded.totalPlayers;
           gridSize = decoded.gridSize;
           packMask = decoded.packMask;
+          selectedPreset = getPresetIdForMask(packMask);
           if (myPlayer > totalPlayers) myPlayer = 1;
           renderPlayerPills(totalPlayers);
         } else {
@@ -1337,6 +1417,7 @@
       totalPlayers = decoded.totalPlayers;
       gridSize = decoded.gridSize;
       packMask = decoded.packMask;
+      selectedPreset = getPresetIdForMask(packMask);
       if (myPlayer > totalPlayers) myPlayer = 1;
       renderPlayerPills(totalPlayers);
     });
@@ -1367,6 +1448,7 @@
       totalPlayers = decoded.totalPlayers;
       gridSize = decoded.gridSize;
       packMask = decoded.packMask;
+      selectedPreset = getPresetIdForMask(packMask);
       if (myPlayer > totalPlayers) myPlayer = 1;
 
       for (let p = 1; p <= totalPlayers; p++) hydratePlayerPrefs(p);
@@ -1746,6 +1828,7 @@
           packMask = savedLobby.packMask & ALL_PACK_MASK;
         }
       }
+      selectedPreset = getPresetIdForMask(packMask);
       hydratePlayerPrefs(myPlayer);
       renderLobbyPills();
 
@@ -1756,6 +1839,7 @@
         totalPlayers = decoded.totalPlayers;
         gridSize = decoded.gridSize;
         packMask = decoded.packMask;
+        selectedPreset = getPresetIdForMask(packMask);
         joinCodeInput.value = urlCode;
         switchLobbyMode("join");
         renderPlayerPills(totalPlayers);
