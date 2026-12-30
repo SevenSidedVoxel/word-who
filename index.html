@@ -758,7 +758,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.9</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.10</footer>
     </section>
   </div>
 
@@ -800,7 +800,7 @@
      *   the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
      * - Only increment the MAJOR version when explicitly requested by the user (e.g., v1.x -> v2.0).
      */
-    const BUILD_VERSION = "v1.9";
+    const BUILD_VERSION = "v1.10";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -1016,8 +1016,7 @@
     let boardWords = [];
     let secretWords = [];
     let perPlayerEliminated = [];
-    let showAllMarks = true;
-    let showOwnSecretWord = true;
+    let showMarks = true; // shared setting across all views
     let createSeedSalt = 0;
 
     let playerNames = DEFAULT_PLAYER_NAMES.slice();
@@ -1213,8 +1212,7 @@
       secretWords = seededShuffle(boardWords, fnv1a(`${seed}|DEAL`)).slice(0, totalPlayers);
       perPlayerEliminated = Array.from({ length: totalPlayers }, () => Array(gridSize).fill(false));
       activeView = "all";
-      showAllMarks = true;
-      showOwnSecretWord = true;
+      showMarks = true;
 
       window.location.hash = encodeURIComponent(activeJoinCode);
       document.getElementById("gamePill").textContent = activeJoinCode;
@@ -1314,18 +1312,16 @@
       viewBar.appendChild(divider);
 
       const isAll = activeView === "all";
-      const isShown = isAll ? showAllMarks : showOwnSecretWord;
       const hideBtn = document.createElement("button");
       hideBtn.type = "button";
-      hideBtn.className = "clear-btn icon-only" + (isShown ? "" : " is-hidden");
-      hideBtn.textContent = isShown ? "👁" : "🚫";
+      hideBtn.className = "clear-btn icon-only" + (showMarks ? "" : " is-hidden");
+      hideBtn.textContent = showMarks ? "👁" : "🚫";
       hideBtn.title = isAll
-        ? (showAllMarks ? "Hide all marks" : "Show all marks")
-        : (showOwnSecretWord ? "Hide my secret word" : "Show my secret word");
+        ? (showMarks ? "Hide all marks" : "Show all marks")
+        : (showMarks ? "Hide my secret word" : "Show my secret word");
       hideBtn.setAttribute("aria-label", hideBtn.title);
       hideBtn.onclick = () => {
-        if (isAll) showAllMarks = !showAllMarks;
-        else showOwnSecretWord = !showOwnSecretWord;
+        showMarks = !showMarks;
         renderViewBar();
         renderGrid();
       };
@@ -1381,15 +1377,20 @@
 
     function updateCheckButton() {
       const checkBtn = document.getElementById("checkWinBtn");
+      const myWord = secretWords[myPlayer - 1];
       const opponents = getOpponentIndices();
-      const remainingCounts = opponents.map((p) => {
-        let count = 0;
-        for (let i = 0; i < boardWords.length; i++) {
-          if (boardWords[i] !== secretWords[myPlayer - 1] && !perPlayerEliminated[p][i]) count++;
+      const chosenWords = new Set();
+
+      if (myWord) chosenWords.add(myWord);
+      for (let i = 0; i < boardWords.length; i++) {
+        const word = boardWords[i];
+        if (word === myWord) continue;
+        if (opponents.some((p) => !perPlayerEliminated[p][i])) {
+          chosenWords.add(word);
         }
-        return count;
-      });
-      const ready = opponents.length > 0 && remainingCounts.every((c) => c === 1);
+      }
+
+      const ready = chosenWords.size === totalPlayers;
       checkBtn.classList.toggle("hidden", !ready);
       if (!ready) document.getElementById("checkFeedback").textContent = "";
     }
@@ -1404,9 +1405,8 @@
       const isMeView = activeView === myPlayer;
       const myWord = secretWords[myPlayer - 1];
       const myColor = getPlayerColor(myPlayer);
-      const highlightMyWord = isAll ? showAllMarks : showOwnSecretWord;
       const opponents = getOpponentIndices();
-      const narrowedMap = (isAll && showAllMarks) ? getSingleRemainingByPlayer() : new Map();
+      const narrowedMap = (isAll && showMarks) ? getSingleRemainingByPlayer() : new Map();
 
       boardWords.forEach((word, idx) => {
         const card = document.createElement("div");
@@ -1418,7 +1418,7 @@
           ? opponents.length > 0 && elimOpponents.length === opponents.length
           : (!isMeView && perPlayerEliminated[activeView - 1][idx]);
 
-        const showElim = isAll ? showAllMarks : !isMeView;
+        const showElim = isAll ? showMarks : !isMeView;
         if (showElim && isElimInView && !isOwnWord) {
           card.classList.add("eliminated");
         }
@@ -1429,7 +1429,7 @@
         card.appendChild(span);
 
         // Only ever highlight the current player's own secret word
-        if (isOwnWord && highlightMyWord) {
+        if (isOwnWord && showMarks) {
           card.classList.add("own-word-highlighted");
           card.style.setProperty("--own-color", myColor);
         } else if (isAll && narrowedMap.has(idx)) {
@@ -1450,7 +1450,7 @@
           card.style.borderColor = `color-mix(in srgb, ${vc} 65%, transparent)`;
         }
 
-        if (showAllMarks && isAll && !isOwnWord) {
+        if (showMarks && isAll && !isOwnWord) {
           const bars = document.createElement("div");
           bars.className = "agg-bars";
           opponents.forEach((p) => {
