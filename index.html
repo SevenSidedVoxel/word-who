@@ -726,7 +726,7 @@
       padding: 6px 12px;
       border-radius: 999px;
       background: var(--bg);
-      border: 1px solid var(--surface-2);
+      border: 2px solid var(--surface-2);
       font-size: 13px;
       font-weight: 800;
     }
@@ -840,7 +840,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.21</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.22</footer>
     </section>
   </div>
 
@@ -890,7 +890,7 @@
   </div>
 
   <script>
-    const BUILD_VERSION = "v1.21";
+    const BUILD_VERSION = "v1.22";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -1881,6 +1881,17 @@
       updateCheckButton();
     }
 
+    function makeWinChip(word, playerNum) {
+      const color = getPlayerColor(playerNum);
+      const chip = document.createElement("span");
+      chip.className = "win-chip";
+      chip.textContent = word;
+      chip.style.borderColor = color;
+      chip.style.background = `color-mix(in srgb, ${color} 24%, var(--bg))`;
+      chip.style.color = `color-mix(in srgb, ${color} 45%, #ffffff)`;
+      return chip;
+    }
+
     document.getElementById("checkWinBtn").onclick = () => {
       if (roundSolved || checksUsed >= MAX_CHECKS) return;
 
@@ -1916,16 +1927,9 @@
         const chips = document.getElementById("winChips");
         chips.innerHTML = "";
 
-        const ownChip = document.createElement("span");
-        ownChip.className = "win-chip";
-        ownChip.textContent = `${getPlayerName(myPlayer)} (me): ${mySecretWord}`;
-        chips.appendChild(ownChip);
-
-        Array.from(expectedWords).forEach((word) => {
-          const chip = document.createElement("span");
-          chip.className = "win-chip";
-          chip.textContent = word;
-          chips.appendChild(chip);
+        // Render all dealt words in seat order, colored by seat, with no "(me)" / name label
+        expectedDeal.forEach((word, idx) => {
+          chips.appendChild(makeWinChip(word, idx + 1));
         });
 
         updateCheckButton();
