@@ -211,6 +211,23 @@
       text-overflow: ellipsis;
     }
 
+    .edit-name-btn {
+      background: transparent;
+      border: 1px solid var(--surface-2);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .edit-name-btn:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
     .top-right {
       display: flex;
       align-items: center;
@@ -422,6 +439,90 @@
       display: none;
     }
 
+    /* Name Modal */
+    #name-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .name-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--surface-2);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .name-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .name-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .name-card h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    #name-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--surface-2);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    #name-input:focus {
+      border-color: var(--accent);
+    }
+
+    .name-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .name-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #cancel-name-btn {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    #save-name-btn {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
     /* Win Screen Modal */
     #win-screen {
       position: fixed;
@@ -539,6 +640,7 @@
       <div class="player-badge">
         <span class="player-swatch" id="player-swatch"></span>
         <div class="player-title" id="player-title">Player 1</div>
+        <button class="edit-name-btn" id="edit-name-btn" type="button">Rename</button>
       </div>
       <div class="top-right">
         <div class="game-pill" id="game-pill">Game: —</div>
@@ -555,6 +657,21 @@
     <div class="check-wrap" id="check-wrap">
       <button id="check-btn" type="button" class="hidden">Check Answer</button>
       <div class="check-feedback" id="check-feedback"></div>
+    </div>
+  </div>
+
+  <!-- RENAME COLOR MODAL -->
+  <div id="name-modal" class="hidden">
+    <div class="name-card">
+      <div class="name-header">
+        <span class="name-swatch" id="name-swatch"></span>
+        <h3 id="name-modal-title">Name Color</h3>
+      </div>
+      <input id="name-input" type="text" maxlength="20" placeholder="Enter player name" autocomplete="off" />
+      <div class="name-actions">
+        <button id="cancel-name-btn" type="button">Cancel</button>
+        <button id="save-name-btn" type="button">Save</button>
+      </div>
     </div>
   </div>
 
@@ -660,6 +777,14 @@
       "#ec4899"  // P6 Pink
     ];
 
+    // Session-only color names (in-memory only, never persisted to storage)
+    const colorNames = ["", "", "", "", "", ""];
+
+    function getColorLabel(playerNum) {
+      const custom = (colorNames[playerNum - 1] || "").trim();
+      return custom || ("Player " + playerNum);
+    }
+
     function fnv1a(str) {
       let h = 0x811c9dc5;
       for (let i = 0; i < str.length; i++) {
@@ -696,8 +821,8 @@
     let assignedWords = [];
     let secretWord = "";
     let activeView = "all"; // "all" (aggregate) or player number 1..6
-    // perPlayerEliminated[pIndex][cardIndex] = boolean
     let perPlayerEliminated = [];
+    let editingPlayerNum = null;
 
     const setupScreen = document.getElementById("setup-screen");
     const gameScreen = document.getElementById("game-screen");
@@ -707,12 +832,19 @@
     const startBtn = document.getElementById("start-btn");
     const playerSwatch = document.getElementById("player-swatch");
     const playerTitle = document.getElementById("player-title");
+    const editNameBtn = document.getElementById("edit-name-btn");
     const newGameBtn = document.getElementById("new-game-btn");
     const gamePill = document.getElementById("game-pill");
     const viewBar = document.getElementById("view-bar");
     const wordGrid = document.getElementById("word-grid");
     const checkBtn = document.getElementById("check-btn");
     const checkFeedback = document.getElementById("check-feedback");
+    const nameModal = document.getElementById("name-modal");
+    const nameSwatch = document.getElementById("name-swatch");
+    const nameModalTitle = document.getElementById("name-modal-title");
+    const nameInput = document.getElementById("name-input");
+    const cancelNameBtn = document.getElementById("cancel-name-btn");
+    const saveNameBtn = document.getElementById("save-name-btn");
     const winScreen = document.getElementById("win-screen");
     const winWords = document.getElementById("win-words");
     const keepPlayingBtn = document.getElementById("keep-playing-btn");
@@ -747,6 +879,43 @@
       renderPlayerSelector();
     });
 
+    function openNameModal(playerNum) {
+      editingPlayerNum = playerNum;
+      nameSwatch.style.background = PLAYER_COLORS[playerNum - 1];
+      nameModalTitle.textContent = "Name Color (Player " + playerNum + ")";
+      nameInput.value = colorNames[playerNum - 1] || "";
+      nameModal.classList.remove("hidden");
+      nameInput.focus();
+    }
+
+    function closeNameModal() {
+      editingPlayerNum = null;
+      nameModal.classList.add("hidden");
+    }
+
+    function saveNameModal() {
+      if (editingPlayerNum === null) return;
+      colorNames[editingPlayerNum - 1] = nameInput.value.trim();
+      closeNameModal();
+      updateHeaderDisplay();
+      renderViewBar();
+    }
+
+    editNameBtn.addEventListener("click", () => {
+      const target = activeView === "all" ? myPlayer : activeView;
+      openNameModal(target);
+    });
+
+    cancelNameBtn.addEventListener("click", closeNameModal);
+    saveNameBtn.addEventListener("click", saveNameModal);
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") saveNameModal();
+      if (e.key === "Escape") closeNameModal();
+    });
+    nameModal.addEventListener("click", (e) => {
+      if (e.target === nameModal) closeNameModal();
+    });
+
     function renderViewBar() {
       viewBar.innerHTML = "";
 
@@ -756,6 +925,7 @@
       allBtn.textContent = "All";
       allBtn.addEventListener("click", () => {
         activeView = "all";
+        updateHeaderDisplay();
         renderViewBar();
         renderGrid();
       });
@@ -766,9 +936,11 @@
         pBtn.type = "button";
         pBtn.className = "view-btn color-btn" + (activeView === p ? " active" : "");
         pBtn.style.background = PLAYER_COLORS[p - 1];
-        pBtn.setAttribute("aria-label", "Player " + p + " view");
+        pBtn.setAttribute("aria-label", getColorLabel(p) + " view");
+        pBtn.title = getColorLabel(p);
         pBtn.addEventListener("click", () => {
           activeView = p;
+          updateHeaderDisplay();
           renderViewBar();
           renderGrid();
         });
@@ -888,8 +1060,10 @@
     }
 
     function updateHeaderDisplay() {
-      playerSwatch.style.background = PLAYER_COLORS[myPlayer - 1];
-      playerTitle.textContent = "Player " + myPlayer;
+      const targetPlayer = activeView === "all" ? myPlayer : activeView;
+      playerSwatch.style.background = PLAYER_COLORS[targetPlayer - 1];
+      const label = getColorLabel(targetPlayer);
+      playerTitle.textContent = activeView === "all" ? ("All (" + label + ")") : label;
     }
 
     function startGame() {
@@ -937,7 +1111,7 @@
           const chip = document.createElement("span");
           chip.className = "win-chip";
           chip.style.borderColor = PLAYER_COLORS[i];
-          chip.textContent = word;
+          chip.textContent = getColorLabel(i + 1) + ": " + word;
           winWords.appendChild(chip);
         });
         winScreen.classList.remove("hidden");
