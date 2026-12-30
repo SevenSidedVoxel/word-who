@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Word Who?</title>
   <style>
     :root {
@@ -13,51 +13,65 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     .app {
       width: 100%;
       max-width: 780px;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      flex: 1;
+      padding: 12px;
+      gap: 10px;
     }
 
-    .hidden { display: none !important; }
-
-    .card {
+    /* Lobby Screen */
+    #lobbyScreen {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     }
 
     h1 {
       margin: 0 0 6px;
-      font-size: 1.75rem;
-      letter-spacing: -0.02em;
+      font-size: 28px;
       text-align: center;
+      letter-spacing: -0.02em;
     }
 
     .subtitle {
       margin: 0 0 16px;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 13px;
       text-align: center;
     }
 
@@ -69,7 +83,7 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .mode-btn {
@@ -78,35 +92,42 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-weight: 700;
-      font-size: 0.95rem;
+      font-weight: 800;
+      font-size: 14px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .mode-btn.active {
       background: var(--surface-2);
       color: var(--text);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
+      margin-bottom: 7px;
     }
 
     input[type="text"] {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--surface-2);
       background: var(--bg);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 16px;
+      font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
     }
 
     .pill-row {
@@ -117,12 +138,13 @@
     }
 
     .pill-btn {
-      padding: 8px 13px;
+      padding: 9px 13px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border: 2px solid var(--surface-2);
+      background: var(--bg);
       color: var(--text);
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -130,24 +152,24 @@
     }
 
     .pill-btn.active {
-      background: var(--accent);
-      color: #0f172a;
       border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+      color: var(--accent);
     }
 
     .btn {
-      padding: 8px 12px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-size: 0.88rem;
     }
 
     .btn.primary {
@@ -158,13 +180,8 @@
 
     .btn.icon-btn {
       padding: 6px 10px;
-      font-size: 0.85rem;
+      font-size: 14px;
       line-height: 1;
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
     }
 
     .code-stack {
@@ -187,7 +204,7 @@
 
     .code-value {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.15rem;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: 0.05em;
     }
@@ -200,98 +217,233 @@
 
     .error-text {
       color: #f87171;
-      font-size: 0.85rem;
+      font-size: 13px;
       min-height: 1.2em;
       margin-top: 6px;
     }
 
-    .game-header {
+    /* Game Screen — reference-style top bar & view switcher */
+    #gameScreen {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--surface-2);
+      background: var(--bg);
+    }
+
+    .top-bar {
+      flex-shrink: 0;
+      background: color-mix(in srgb, var(--bg) 96%, transparent);
+      border-bottom: 1px solid var(--surface-2);
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
-      padding-bottom: 4px;
     }
 
-    .header-group {
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .player-title {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .edit-name-btn {
+      background: transparent;
+      border: 1px solid var(--surface-2);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .edit-name-btn:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .top-right {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
-    .secret-pill {
+    .icon-btn-sm {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--surface-2);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .game-pill {
+      font-size: 10px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--surface-2);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+
+    /* View Switcher Bar */
+    .view-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--surface-2);
+    }
+
+    .view-btn {
+      height: 32px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.86rem;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
-    .swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 999px;
-      display: inline-block;
-      border: 1px solid rgba(255,255,255,0.45);
+    .view-btn.all-btn {
+      padding: 0 11px;
     }
 
-    .view-bar {
-      display: flex;
+    .view-btn.color-btn {
+      width: 32px;
+      padding: 0;
+    }
+
+    .view-btn.active {
+      border-color: var(--text);
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+    }
+
+    .view-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .clear-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--surface-2);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
-    .view-tabs {
+    /* Word Grid */
+    .grid-wrap {
+      flex: 1;
+      min-height: 0;
+      padding: 6px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
     }
 
-    .grid {
+    .word-grid {
+      width: 100%;
+      height: 100%;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      flex: 1;
+      gap: 5px;
     }
 
     .word-card {
       position: relative;
+      min-height: 54px;
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 6px;
-      min-height: 60px;
+      border: 1.5px solid var(--surface-2);
+      border-radius: 8px;
+      padding: 4px 3px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      overflow: hidden;
+      transition: transform 0.06s ease, opacity 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
 
-    .word-card:active { transform: scale(0.97); }
+    .word-card:active:not(.own-word-highlighted) {
+      transform: scale(0.96);
+    }
 
     .card-text {
+      font-size: clamp(0.64rem, 2.1vw, 0.9rem);
       font-weight: 700;
-      font-size: clamp(0.72rem, 1.9vw, 0.95rem);
-      line-height: 1.15;
+      line-height: 1.1;
+      color: var(--text);
       word-break: break-word;
     }
 
     .word-card.eliminated {
-      opacity: 0.34;
+      background: color-mix(in srgb, var(--bg) 82%, var(--surface));
+      border-color: var(--surface-2);
+      opacity: 0.36;
     }
 
     .word-card.eliminated .card-text {
       text-decoration: line-through;
+      color: var(--muted);
     }
 
     .word-card.own-word-highlighted {
@@ -320,47 +472,71 @@
       box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.7);
     }
 
-    .elim-dots {
+    .agg-bars {
       position: absolute;
-      bottom: 4px;
-      left: 50%;
-      transform: translateX(-50%);
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
       display: flex;
-      gap: 3px;
     }
 
-    .elim-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
+    .agg-bar {
+      flex: 1;
+      height: 100%;
     }
 
-    .bottom-bar {
+    .check-wrap {
+      flex-shrink: 0;
+      padding: 4px 8px 8px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 4px;
     }
 
+    #check-btn {
+      width: 100%;
+      max-width: 420px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--success);
+      color: #052e16;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .check-feedback {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      text-align: center;
+      min-height: 14px;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      padding: 20px;
     }
 
-    .modal {
+    .modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 380px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border: 1px solid var(--surface-2);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -381,6 +557,36 @@
       padding: 6px 8px;
     }
 
+    .win-card {
+      border-color: var(--success);
+      border-width: 2px;
+      text-align: center;
+    }
+
+    .win-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .win-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--surface-2);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
     /*
       BUILD VERSION RULE (for humans and AI assistants):
       - Whenever asked to generate or update the full single-file HTML, automatically increment
@@ -390,7 +596,7 @@
       - Always keep this footer text and BUILD_VERSION in sync.
     */
     .build-footer {
-      margin-top: 12px;
+      margin-top: 8px;
       padding-bottom: 6px;
       text-align: center;
       font-size: 0.7rem;
@@ -405,7 +611,7 @@
 <body>
   <div class="app">
     <!-- LOBBY SCREEN -->
-    <section id="lobbyScreen" class="card">
+    <section id="lobbyScreen">
       <h1>Word Who?</h1>
       <p class="subtitle">Zero-server deduction party game. Join with a code/link or create a lobby.</p>
 
@@ -430,7 +636,7 @@
         <div class="code-stack">
           <div class="code-box">
             <div>
-              <div style="font-size:0.78rem;color:var(--muted);">Join Code</div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;">Join Code</div>
               <div id="createdCodeValue" class="code-value"></div>
             </div>
             <button id="reloadCodeBtn" class="btn icon-btn" type="button" title="Regenerate seed word" aria-label="Regenerate seed word">↻</button>
@@ -450,52 +656,53 @@
     </section>
 
     <!-- GAME SCREEN -->
-    <section id="gameScreen" class="hidden" style="display:flex;flex-direction:column;gap:10px;flex:1;">
-      <header class="game-header">
-        <div class="header-group">
-          <button id="backLobbyBtn" class="btn" type="button">Lobby</button>
-          <div id="secretWordPill" class="secret-pill"></div>
+    <section id="gameScreen" class="hidden">
+      <div class="top-bar">
+        <div class="player-badge">
+          <span class="player-swatch" id="playerSwatch"></span>
+          <div class="player-title" id="playerTitle">Player 1</div>
+          <button class="edit-name-btn" id="styleBtn" type="button">Style</button>
         </div>
-
-        <div class="header-group">
-          <button id="shareGameLinkBtn" class="btn" type="button">Link</button>
-          <button id="toggleOwnBtn" class="btn" type="button">Hide Own</button>
-          <button id="styleBtn" class="btn" type="button">Style</button>
+        <div class="top-right">
+          <div class="game-pill" id="gamePill">—</div>
+          <button class="icon-btn-sm" id="shareGameLinkBtn" type="button">Link</button>
+          <button class="icon-btn-sm" id="toggleOwnBtn" type="button">Hide Own</button>
+          <button class="icon-btn-sm" id="backLobbyBtn" type="button">Lobby</button>
         </div>
-      </header>
-
-      <div class="view-bar">
-        <div id="viewTabs" class="view-tabs"></div>
-        <button id="toggleMarksBtn" class="btn" type="button">Clear marks</button>
       </div>
 
-      <div id="wordGrid" class="grid"></div>
+      <div class="view-bar" id="viewBar"></div>
 
-      <div class="bottom-bar">
-        <div id="checkFeedback" style="font-size:0.88rem;color:var(--muted);"></div>
-        <button id="checkWinBtn" class="btn primary" type="button">Check Match</button>
+      <div class="grid-wrap">
+        <div class="word-grid" id="wordGrid"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.3</footer>
+      <div class="check-wrap" id="checkWrap">
+        <button id="checkWinBtn" type="button" class="hidden">Check Answer</button>
+        <div class="check-feedback" id="checkFeedback"></div>
+      </div>
+
+      <footer class="build-footer" aria-label="Build version">word who v1.4</footer>
     </section>
   </div>
 
   <!-- WIN / NEXT ROUND MODAL -->
   <div id="winModal" class="modal-backdrop hidden">
-    <div class="modal">
-      <h2 style="margin:0;">Round Complete!</h2>
-      <p id="winSummary" style="margin:0;color:var(--muted);"></p>
-      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-        <button id="winLobbyBtn" class="btn" type="button">Lobby</button>
-        <button id="nextRoundBtn" class="btn primary" type="button">Next Round</button>
+    <div class="modal-card win-card">
+      <h2 style="margin:0;font-size:28px;color:#4ade80;">You Win!</h2>
+      <p id="winSummary" style="margin:0;color:var(--muted);font-size:14px;"></p>
+      <div id="winChips" class="win-words"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="winLobbyBtn" class="btn" type="button" style="flex:1;">Lobby</button>
+        <button id="nextRoundBtn" class="btn primary" type="button" style="flex:1;">Next Round</button>
       </div>
     </div>
   </div>
 
   <!-- STYLE & NAMES MODAL -->
   <div id="styleModal" class="modal-backdrop hidden">
-    <div class="modal">
-      <h2 style="margin:0;">Player Style & Names</h2>
+    <div class="modal-card">
+      <h2 style="margin:0;font-size:18px;">Player Style & Names</h2>
       <div class="modal-row">
         <label for="themeSelect" style="margin:0;">Theme (You)</label>
         <select id="themeSelect">
@@ -530,7 +737,7 @@
      *   the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
      * - Only increment the MAJOR version when explicitly requested by the user (e.g., v1.x -> v2.0).
      */
-    const BUILD_VERSION = "v1.3";
+    const BUILD_VERSION = "v1.4";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -672,7 +879,7 @@
 
     function mulberry32(seed) {
       let a = seed >>> 0;
-      return function() {
+      return function () {
         a |= 0;
         a = (a + 0x6d2b79f5) | 0;
         let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -759,7 +966,7 @@
     let totalPlayers = 4;
     let gridSize = 25;
     let myPlayer = 1;
-    let activeView = "all"; // "all" or opponent seat number (1..totalPlayers, excluding myPlayer)
+    let activeView = "all"; // "all" or opponent seat 1..totalPlayers (excluding myPlayer)
     let activeJoinCode = "";
     let boardWords = [];
     let secretWords = [];
@@ -959,12 +1166,13 @@
       showOwnHighlight = true;
 
       window.location.hash = encodeURIComponent(activeJoinCode);
+      document.getElementById("gamePill").textContent = activeJoinCode;
       document.getElementById("checkFeedback").textContent = "";
       document.getElementById("winModal").classList.add("hidden");
 
       lobbyScreen.classList.add("hidden");
       gameScreen.classList.remove("hidden");
-      renderSecretPill();
+      updateHeaderDisplay();
       renderViewBar();
       renderGrid();
     }
@@ -983,11 +1191,15 @@
       renderGrid();
     };
 
-    function renderSecretPill() {
+    function updateHeaderDisplay() {
+      const targetPlayer = activeView === "all" ? myPlayer : activeView;
+      document.getElementById("playerSwatch").style.background = getPlayerColor(targetPlayer);
+      const label = colorNames[targetPlayer - 1] || `Player ${targetPlayer}`;
       const myWord = secretWords[myPlayer - 1] || "";
-      const c = getPlayerColor(myPlayer);
-      document.getElementById("secretWordPill").innerHTML =
-        `<span class="swatch" style="background:${c}"></span><span>P${myPlayer}: <strong>${myWord}</strong></span>`;
+      document.getElementById("playerTitle").textContent =
+        activeView === "all"
+          ? `P${myPlayer} · ${myWord}`
+          : `${label} (P${activeView})`;
     }
 
     function hasAnyMarksInView() {
@@ -1007,33 +1219,51 @@
     }
 
     function renderViewBar() {
-      const wrap = document.getElementById("viewTabs");
-      wrap.innerHTML = "";
+      const viewBar = document.getElementById("viewBar");
+      viewBar.innerHTML = "";
 
       if (activeView === myPlayer) activeView = "all";
 
       const allBtn = document.createElement("button");
       allBtn.type = "button";
-      allBtn.className = `pill-btn ${activeView === "all" ? "active" : ""}`;
+      allBtn.className = "view-btn all-btn" + (activeView === "all" ? " active" : "");
       allBtn.textContent = "All";
-      allBtn.onclick = () => { activeView = "all"; renderViewBar(); renderGrid(); };
-      wrap.appendChild(allBtn);
+      allBtn.onclick = () => {
+        activeView = "all";
+        updateHeaderDisplay();
+        renderViewBar();
+        renderGrid();
+      };
+      viewBar.appendChild(allBtn);
 
-      // Only show other players' views—never allow placing marks for your own color
       for (let p = 1; p <= totalPlayers; p++) {
         if (p === myPlayer) continue;
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `pill-btn ${activeView === p ? "active" : ""}`;
-        b.innerHTML = `<span class="swatch" style="background:${getPlayerColor(p)}"></span><span>${colorNames[p - 1]}</span>`;
-        b.onclick = () => { activeView = p; renderViewBar(); renderGrid(); };
-        wrap.appendChild(b);
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        pBtn.className = "view-btn color-btn" + (activeView === p ? " active" : "");
+        pBtn.style.background = getPlayerColor(p);
+        pBtn.setAttribute("aria-label", `${colorNames[p - 1]} view`);
+        pBtn.title = `${colorNames[p - 1]} (P${p})`;
+        pBtn.onclick = () => {
+          activeView = p;
+          updateHeaderDisplay();
+          renderViewBar();
+          renderGrid();
+        };
+        viewBar.appendChild(pBtn);
       }
 
-      const marksBtn = document.getElementById("toggleMarksBtn");
-      marksBtn.textContent = hasAnyMarksInView() ? "Clear marks" : "Mark all";
-      marksBtn.onclick = () => {
-        const nextElim = !hasAnyMarksInView();
+      const divider = document.createElement("div");
+      divider.className = "view-divider";
+      viewBar.appendChild(divider);
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "clear-btn";
+      const hasMarks = hasAnyMarksInView();
+      toggleBtn.innerHTML = `<span>${hasMarks ? "🗑" : "✓"}</span><span>${hasMarks ? "Clear marks" : "Mark all"}</span>`;
+      toggleBtn.onclick = () => {
+        const nextElim = !hasMarks;
         const myWord = secretWords[myPlayer - 1];
         const opponents = getOpponentIndices();
         for (let i = 0; i < boardWords.length; i++) {
@@ -1044,9 +1274,11 @@
             perPlayerEliminated[activeView - 1][i] = nextElim;
           }
         }
+        document.getElementById("checkFeedback").textContent = "";
         renderViewBar();
         renderGrid();
       };
+      viewBar.appendChild(toggleBtn);
     }
 
     function getSingleRemainingByPlayer() {
@@ -1068,6 +1300,21 @@
       return byCard;
     }
 
+    function updateCheckButton() {
+      const checkBtn = document.getElementById("checkWinBtn");
+      const opponents = getOpponentIndices();
+      const remainingCounts = opponents.map((p) => {
+        let count = 0;
+        for (let i = 0; i < boardWords.length; i++) {
+          if (boardWords[i] !== secretWords[myPlayer - 1] && !perPlayerEliminated[p][i]) count++;
+        }
+        return count;
+      });
+      const ready = opponents.length > 0 && remainingCounts.every((c) => c === 1);
+      checkBtn.classList.toggle("hidden", !ready);
+      if (!ready) document.getElementById("checkFeedback").textContent = "";
+    }
+
     function renderGrid() {
       const grid = document.getElementById("wordGrid");
       const rows = Math.ceil(gridSize / 5);
@@ -1084,20 +1331,16 @@
         card.className = "word-card";
 
         const isOwnWord = word === myWord;
-        const elimPlayers = [];
-        for (const p of opponents) {
-          if (perPlayerEliminated[p][idx]) elimPlayers.push(p);
-        }
-
+        const elimOpponents = opponents.filter((p) => perPlayerEliminated[p][idx]);
         const isElimInView = activeView === "all"
-          ? opponents.length > 0 && elimPlayers.length === opponents.length
+          ? opponents.length > 0 && elimOpponents.length === opponents.length
           : perPlayerEliminated[activeView - 1][idx];
 
         if (isElimInView && !(isOwnWord && showOwnHighlight)) {
           card.classList.add("eliminated");
         }
 
-        const span = document.createElement("span");
+        const span = document.createElement("div");
         span.className = "card-text";
         span.textContent = word;
         card.appendChild(span);
@@ -1123,25 +1366,25 @@
           card.style.borderColor = `color-mix(in srgb, ${vc} 65%, transparent)`;
         }
 
-        if (elimPlayers.length > 0) {
-          const dots = document.createElement("div");
-          dots.className = "elim-dots";
-          elimPlayers.forEach((pIdx) => {
-            const d = document.createElement("span");
-            d.className = "elim-dot";
-            d.style.background = getPlayerColor(pIdx + 1);
-            dots.appendChild(d);
+        if (activeView === "all" && !isOwnWord) {
+          const bars = document.createElement("div");
+          bars.className = "agg-bars";
+          opponents.forEach((p) => {
+            const bar = document.createElement("span");
+            bar.className = "agg-bar";
+            bar.style.background = perPlayerEliminated[p][idx]
+              ? "rgba(15, 23, 42, 0.7)"
+              : getPlayerColor(p + 1);
+            bars.appendChild(bar);
           });
-          card.appendChild(dots);
+          card.appendChild(bars);
         }
 
         card.onclick = () => {
           if (isOwnWord) return;
           if (activeView === "all") {
             const nextState = !isElimInView;
-            for (const p of opponents) {
-              perPlayerEliminated[p][idx] = nextState;
-            }
+            for (const p of opponents) perPlayerEliminated[p][idx] = nextState;
           } else if (activeView !== myPlayer) {
             perPlayerEliminated[activeView - 1][idx] = !perPlayerEliminated[activeView - 1][idx];
           }
@@ -1152,6 +1395,7 @@
 
         grid.appendChild(card);
       });
+      updateCheckButton();
     }
 
     document.getElementById("checkWinBtn").onclick = () => {
@@ -1168,7 +1412,16 @@
       const uniqueWords = new Set(guessedBySeat.map((r) => r[0]));
       if (allSingle && uniqueWords.size === totalPlayers) {
         document.getElementById("winSummary").textContent =
-          `Every seat narrowed to a unique word: ${guessedBySeat.map((r, i) => `P${i + 1}=${r[0]}`).join(", ")}.`;
+          "You narrowed it down to every player's secret word.";
+        const chips = document.getElementById("winChips");
+        chips.innerHTML = "";
+        guessedBySeat.forEach((r, i) => {
+          const chip = document.createElement("span");
+          chip.className = "win-chip";
+          chip.style.borderColor = getPlayerColor(i + 1);
+          chip.textContent = `${colorNames[i]}: ${r[0]}`;
+          chips.appendChild(chip);
+        });
         document.getElementById("winModal").classList.remove("hidden");
       } else {
         document.getElementById("checkFeedback").textContent =
@@ -1236,7 +1489,7 @@
         color: getPlayerColor(seat),
         theme: playerThemes[seat - 1]
       });
-      renderSecretPill();
+      updateHeaderDisplay();
       renderViewBar();
     };
 
@@ -1248,7 +1501,7 @@
         color: getPlayerColor(seat),
         theme: playerThemes[seat - 1]
       });
-      renderSecretPill();
+      updateHeaderDisplay();
       renderViewBar();
       renderGrid();
     };
