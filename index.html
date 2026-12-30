@@ -750,7 +750,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.12</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.13</footer>
     </section>
   </div>
 
@@ -786,7 +786,7 @@
   </div>
 
   <script>
-    const BUILD_VERSION = "v1.12";
+    const BUILD_VERSION = "v1.13";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -965,8 +965,10 @@
     function getNextRoundCode(currentJoinCode) {
       const decoded = decodeJoinCode(currentJoinCode);
       if (!decoded) return null;
-      const nonce = (crypto?.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : Date.now());
-      const nextSeed = fnv1a(`${getGameSeed(decoded)}|NEXT|${nonce}`);
+      const sizeIdx = GRID_SIZES.indexOf(decoded.gridSize);
+      const num = ((decoded.totalPlayers - 2) * 3 + sizeIdx) * 366 + decoded.dayOfYear;
+      const normalizedCode = `${decoded.seedWord} ${String(num).padStart(4, "0")}`;
+      const nextSeed = fnv1a(`${normalizedCode}|NEXT`);
       const nextWord = WORD_LIST[nextSeed % WORD_LIST.length];
       return encodeJoinCode(nextWord, decoded.totalPlayers, decoded.gridSize, decoded.dayOfYear);
     }
