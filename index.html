@@ -226,12 +226,6 @@
       margin-top: 6px;
     }
 
-    .meta-hint {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 4px;
-    }
-
     /* Game Screen */
     #gameScreen {
       width: 100%;
@@ -683,7 +677,7 @@
     <!-- LOBBY SCREEN -->
     <section id="lobbyScreen">
       <h1>Word Who?</h1>
-      <p class="subtitle">Zero-server deduction party game. Join with a 5-character code or create a lobby.</p>
+      <p class="subtitle">Zero-server deduction party game. Join with a code or create a lobby.</p>
 
       <div class="mode-switch" role="tablist" aria-label="Lobby mode">
         <button id="tabJoin" class="mode-btn active" type="button" role="tab" aria-selected="true">Join Lobby</button>
@@ -691,9 +685,8 @@
       </div>
 
       <div id="joinPanel">
-        <label for="joinCodeInput">Join Code (format: $$###, e.g. 07142)</label>
-        <input id="joinCodeInput" type="text" placeholder="07142" maxlength="5" autocomplete="off" />
-        <div id="joinMeta" class="meta-hint"></div>
+        <label for="joinCodeInput">Join Code</label>
+        <input id="joinCodeInput" type="text" placeholder="000142" maxlength="6" autocomplete="off" />
         <div id="joinError" class="error-text"></div>
       </div>
 
@@ -710,11 +703,10 @@
         <div class="code-stack">
           <div class="code-box">
             <div>
-              <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;">Join Code ($$###)</div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;">Join Code</div>
               <div id="createdCodeValue" class="code-value"></div>
-              <div id="createdCodeMeta" class="meta-hint"></div>
             </div>
-            <button id="reloadCodeBtn" class="btn icon-btn" type="button" title="Regenerate seed" aria-label="Regenerate seed">↻</button>
+            <button id="reloadCodeBtn" class="btn icon-btn" type="button" title="Regenerate code" aria-label="Regenerate code">↻</button>
           </div>
           <div class="copy-row">
             <button id="copyCodeBtn" class="btn" type="button">Copy Code</button>
@@ -758,7 +750,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.14</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.15</footer>
     </section>
   </div>
 
@@ -794,7 +786,7 @@
   </div>
 
   <script>
-    const BUILD_VERSION = "v1.14";
+    const BUILD_VERSION = "v1.15";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -805,17 +797,7 @@
     const CACHE_PREFIX = "wordwho:v1:";
     const LOBBY_PREFS_KEY = `${CACHE_PREFIX}lastLobby`;
 
-    // Word Packs (each >= 120 unique entries)
-    const BASE_WORDS = [
-      "ANT","ANTEATER","ANTELOPE","APE","ARMADILLO","BADGER","BAT","BEAR","BEAVER","BEE",
-      "BEETLE","BISON","BOAR","BUFFALO","BUTTERFLY","CAMEL","CAT","CATERPILLAR","CHEETAH","CHICKEN",
-      "CHIMPANZEE","COBRA","CONDOR","COUGAR","COW","COYOTE","CRAB","CRANE","CROW","DEER",
-      "DINGO","DOG","DOLPHIN","DONKEY","DOVE","DRAGONFLY","DUCK","EAGLE","EEL","ELEPHANT",
-      "ELK","EMU","FALCON","FERRET","FINCH","FISH","FLAMINGO","FLEA","FOX","FROG",
-      "GAZELLE","GECKO","GIRAFFE","GOAT","GOOSE","GORILLA","GRASSHOPPER","GULL","HAMSTER","HAWK",
-      "HEDGEHOG","HERON","HIPPO","HORNET","HORSE","HYENA","IGUANA","JACKAL","JAGUAR","JAY",
-      "JELLYFISH","KANGAROO","KOALA","LADYBUG","LEMUR","LEOPARD","LION","LIZARD","LLAMA","LOBSTER",
-      "LYNX","MACAW","MANTIS","MOLE","MONKEY","MOOSE","MOSQUITO","MOTH","MOUSE","MULE",
+    const FOOD_WORDS = [
       "ALMOND","APPLE","APRICOT","ARTICHOKE","AVOCADO","BACON","BAGEL","BAGUETTE","BANANA","BARLEY",
       "BASIL","BEEF","BEET","BERRY","BISCUIT","BLUEBERRY","BREAD","BROCCOLI","BROWNIE","BUTTER",
       "CABBAGE","CAKE","CARAMEL","CARROT","CASHEW","CELERY","CEREAL","CHEESE","CHERRY","CHESTNUT",
@@ -824,40 +806,74 @@
       "GARLIC","GINGER","GRAPE","GRAPEFRUIT","GRAVY","HAM","HAZELNUT","HONEY","HUMMUS","JAM",
       "JUICE","KALE","KETCHUP","KIWI","LEMON","LENTIL","LETTUCE","LIME","MANGO","MAPLE",
       "MELON","MILK","MINT","MUFFIN","MUSHROOM","MUSTARD","NOODLE","NUTMEG","OATMEAL","OLIVE",
-      "OMELET","ONION","ORANGE","OYSTER","PANCAKE","PAPAYA","PASTA","PEACH","PEANUT","ALARM",
-      "APRON","BACKPACK","BAG","BASKET","BATTERY","BED","BELL","BENCH","BLANKET","BLENDER",
-      "BOOK","BOOKSHELF","BOOT","BOTTLE","BOWL","BOX","BRACELET","BROOM","BRUSH","BUCKET",
-      "BULB","BUTTON","CABINET","CALENDAR","CANDLE","CANVAS","CARPET","CHAIR","CHALK","CHARGER",
-      "CHEST","CLOCK","COASTER","COAT","COMB","COMFORTER","COUCH","CURTAIN","CUSHION","DISH",
-      "DOOR","DRAWER","DRESSER","DRYER","DUSTER","ENVELOPE","FAN","FAUCET","FILE","FLASK",
-      "FOLDER","FORK","FRAME","FREEZER","FRIDGE","FUNNEL","GLASS","GLOVE","HANGER","HAMPER",
-      "IRON","JAR","JUG","KETTLE","KEY","KNIFE","LAMP","LATCH","LID","LOCK",
-      "LUGGAGE","MAT","MIRROR","MOP","MUG","NAIL","NAPKIN","NEEDLE","NOTEBOOK","OVEN",
-      "ACORN","AVALANCHE","BAY","BEACH","BLOSSOM","BOULDER","BRANCH","BREEZE","BROOK","BUSH",
-      "CACTUS","CANYON","CAPE","CAVE","CLIFF","CLOUD","CLOVER","COAST","CORAL","CRATER",
-      "CREEK","CREST","CRYSTAL","DEW","DUNE","ECLIPSE","EMBER","FERN","FIELD","FJORD",
-      "FLAME","FLOOD","FLOWER","FOG","FOREST","FOSSIL","FROST","GEYSER","GLACIER","GLEN",
-      "GORGE","GRASS","GROVE","GULF","HAIL","HARBOR","HILL","HORIZON","ICE","ICEBERG",
-      "ISLAND","IVY","JUNGLE","LAGOON","LAKE","LAVA","LEAF","LIGHTNING","LILY","LOG",
-      "MEADOW","MESA","METEOR","MIST","MOSS","MOUNTAIN","MUD","OASIS","OCEAN","PEBBLE",
-      "PINE","POND","PRAIRIE","RAIN","RAINBOW","REEF","RIDGE","RIVER","ROCK","ROOT",
-      "SAND","SAVANNA","SEA","SEED","SHADE","SHORE","AIRPLANE","ANCHOR","ANTENNA","ANVIL",
-      "AXE","BALLOON","BARGE","BIKE","BLADE","BOAT","BOLT","BRAKE","BUS","CABLE",
-      "CAMERA","CANNON","CANOE","CAR","CARGO","CHISEL","CIRCUIT","COMPASS","DRILL","DRONE",
-      "ENGINE","FERRY","FORKLIFT","FURNACE","GEAR","GLIDER","HAMMER","HARPOON","HELMET","HOOK",
-      "HOSE","HYDRANT","JACK","JET","KAYAK","KEYBOARD","LADDER","LASER","LEVER","LOOM",
-      "MAGNET","MOTOR","MUFFLER","OAR","PEDAL","PENDULUM","PHONE","PIPE","PISTON","PLANE",
-      "PLIERS","PLOW","PRINTER","PULLEY","PUMP","RADAR","RADIO","RAFT","RAIL","ROCKET",
-      "ABBEY","AIRPORT","ALLEY","AQUARIUM","ARCADE","ARENA","ATTIC","BAKERY","BALCONY","BANK",
-      "BARN","BASEMENT","BAZAAR","BISTRO","BUNKER","CABIN","CAFE","CAMPUS","CANAL","CASTLE",
-      "CELLAR","CHAPEL","CHURCH","CINEMA","CITADEL","CLINIC","DOCK","DOME","EMBASSY","FACTORY",
-      "FARM","FORTRESS","FOUNTAIN","GALLERY","GARAGE","GAZEBO","GYM","HANGAR","HOSPITAL","HOTEL",
-      "HUT","IGLOO","INN","JAIL","KIOSK","LAB","LIBRARY","MANOR","MANSION","MARKET",
-      "MONUMENT","MOSQUE","MUSEUM","ORCHARD","PALACE","PARK","PIER","PLAZA","PORT","PRISON",
-      "PUB","PYRAMID","RANCH","RESORT","RUINS","SAUNA","SCHOOL","SHED","SHRINE","SILO"
+      "OMELET","ONION","ORANGE","OYSTER","PANCAKE","PAPAYA","PASTA","PEACH","PEANUT","PEAR",
+      "PEPPER","PICKLE","PIE","PINEAPPLE","PISTACHIO","PLUM","POPCORN","POTATO","PRETZEL","PUDDING",
+      "PUMPKIN","RADISH","RAISIN","RAMEN","RASPBERRY","RICE","SALAD","SALMON","SALSA","SAUSAGE",
+      "SESAME","SHRIMP","SOUP","SOY","STEAK","STEW","STRAWBERRY","SUGAR","SUSHI","SYRUP",
+      "TACO","TART","TEA","TOAST","TOFU","TOMATO","TORTILLA","TUNA","TURNIP","WAFFLE"
     ];
 
-    const HOMONYM_WORDS = [
+    const PLACE_WORDS = [
+      "ABBEY","AIRPORT","ALLEY","AMPHITHEATER","APARTMENT","AQUARIUM","ARCADE","ARENA","ATTIC","BAKERY",
+      "BALCONY","BANK","BARN","BASEMENT","BAZAAR","BEACH","BELFRY","BISTRO","BRIDGE","BUNKER",
+      "CABIN","CAFE","CAMPUS","CANAL","CANYON","CAPE","CASTLE","CATHEDRAL","CAVE","CELLAR",
+      "CHAPEL","CHATEAU","CHURCH","CINEMA","CITADEL","CLIFF","CLINIC","COAST","COURTYARD","COVE",
+      "CRATER","CREEK","DELTA","DESERT","DOCK","DOME","EMBASSY","ESTUARY","FACTORY","FARM",
+      "FIELD","FJORD","FOREST","FORTRESS","FOUNTAIN","GALLERY","GARAGE","GAZEBO","GLACIER","GLEN",
+      "GORGE","GROVE","GULF","GYM","HANGAR","HARBOR","HIGHLAND","HILL","HOSPITAL","HOSTEL",
+      "HOTEL","HUT","IGLOO","INN","ISLAND","JAIL","JUNGLE","KIOSK","LAB","LAGOON",
+      "LAKE","LIBRARY","LIGHTHOUSE","MANOR","MANSION","MARKET","MEADOW","MESA","MONASTERY","MONUMENT",
+      "MOSQUE","MOUNTAIN","MUSEUM","OASIS","OCEAN","ORCHARD","PALACE","PARK","PASTURE","PAVILION",
+      "PENINSULA","PIER","PLAIN","PLANETARIUM","PLATEAU","PLAZA","POND","PORT","PRAIRIE","PRISON",
+      "PUB","PYRAMID","QUARRY","RANCH","REEF","RESORT","RIDGE","RIVER","RUINS","SANCTUARY",
+      "SAUNA","SAVANNA","SCHOOL","SHED","SHELTER","SHORE","SHRINE","SILO","STATION","STRAIT",
+      "SUBWAY","SUMMIT","SWAMP","TEMPLE","TERRACE","THEATER","TOWER","TUNNEL","VALLEY","VAULT",
+      "VILLAGE","VOLCANO","WATERFALL","WHARF","WOODS","WORKSHOP","YARD","ZOO"
+    ];
+
+    const ANIMAL_WORDS = [
+      "ALBATROSS","ALPACA","ANT","ANTEATER","ANTELOPE","APE","ARMADILLO","BABOON","BADGER","BARRACUDA",
+      "BAT","BEAR","BEAVER","BEE","BEETLE","BELUGA","BISON","BOAR","BOBCAT","BUFFALO",
+      "BUTTERFLY","CAMEL","CAPYBARA","CARIBOU","CAT","CATERPILLAR","CHAMELEON","CHEETAH","CHICKEN","CHIMPANZEE",
+      "CHINCHILLA","COBRA","COD","CONDOR","COUGAR","COW","COYOTE","CRAB","CRANE","CRICKET",
+      "CROCODILE","CROW","DEER","DINGO","DOG","DOLPHIN","DONKEY","DOVE","DRAGONFLY","DUCK",
+      "EAGLE","ECHIDNA","EEL","ELEPHANT","ELK","EMU","FALCON","FERRET","FINCH","FIREFLY",
+      "FISH","FLAMINGO","FLEA","FOX","FROG","GAZELLE","GECKO","GERBIL","GIRAFFE","GOAT",
+      "GOOSE","GORILLA","GRASSHOPPER","GRIZZLY","GULL","HAMSTER","HARE","HAWK","HEDGEHOG","HERON",
+      "HIPPO","HORNET","HORSE","HYENA","IGUANA","IMPALA","JACKAL","JAGUAR","JAY","JELLYFISH",
+      "KANGAROO","KOALA","KOMODO","LADYBUG","LEMUR","LEOPARD","LION","LIZARD","LLAMA","LOBSTER",
+      "LOCUST","LYNX","MACAW","MANTIS","MARLIN","MEERKAT","MOLE","MONKEY","MOOSE","MOSQUITO",
+      "MOTH","MOUSE","MULE","NARWHAL","NEWT","OCTOPUS","ORCA","OSPREY","OSTRICH","OTTER",
+      "OWL","OX","OYSTER","PANDA","PANTHER","PARROT","PEACOCK","PELICAN","PENGUIN","PHEASANT",
+      "PIG","PIGEON","PLATYPUS","PORCUPINE","PUMA","PYTHON","QUAIL","RABBIT","RACCOON","RAM",
+      "RAT","RAVEN","RAY","REINDEER","RHINO","ROOSTER","SALAMANDER","SCORPION","SEAHORSE","SEAL",
+      "SHARK","SHEEP","SKUNK","SLOTH","SLUG","SNAIL","SNAKE","SPARROW","SPIDER","SQUID",
+      "SQUIRREL","STAG","STARFISH","STORK","SWALLOW","SWAN","TAPIR","TERMITE","TIGER","TOAD",
+      "TORTOISE","TOUCAN","TROUT","TURKEY","TURTLE","VIPER","VULTURE","WALRUS","WASP","WEASEL",
+      "WHALE","WOLF","WOLVERINE","WOMBAT","WOODPECKER","WORM","YAK","ZEBRA"
+    ];
+
+    const OBJECT_WORDS = [
+      "ALARM","ANCHOR","ANTENNA","ANVIL","APRON","AXE","BACKPACK","BAG","BALLOON","BARGE",
+      "BASKET","BATTERY","BED","BELL","BENCH","BIKE","BLADE","BLANKET","BLENDER","BOAT",
+      "BOLT","BOOK","BOOKSHELF","BOOT","BOTTLE","BOWL","BOX","BRACELET","BRAKE","BROOM",
+      "BRUSH","BUCKET","BULB","BUTTON","CABLE","CABINET","CALENDAR","CAMERA","CANDLE","CANNON",
+      "CANOE","CANVAS","CAR","CARGO","CARPET","CHAIR","CHALK","CHARGER","CHEST","CHISEL",
+      "CIRCUIT","CLOCK","COASTER","COAT","COMB","COMFORTER","COMPASS","COUCH","CURTAIN","CUSHION",
+      "DISH","DOOR","DRAWER","DRESSER","DRILL","DRONE","DRYER","DUSTER","ENGINE","ENVELOPE",
+      "FAN","FAUCET","FERRY","FILE","FLASK","FOLDER","FORK","FORKLIFT","FRAME","FREEZER",
+      "FRIDGE","FUNNEL","FURNACE","GEAR","GLASS","GLIDER","GLOVE","HAMMER","HANGER","HAMPER",
+      "HARPOON","HELMET","HOOK","HOSE","HYDRANT","IRON","JACK","JAR","JET","JUG",
+      "KAYAK","KETTLE","KEY","KEYBOARD","KNIFE","LADDER","LAMP","LASER","LATCH","LEVER",
+      "LID","LOCK","LOOM","LUGGAGE","MAGNET","MAT","MIRROR","MOP","MOTOR","MUFFLER",
+      "MUG","NAIL","NAPKIN","NEEDLE","NOTEBOOK","OAR","OVEN","PEDAL","PENDULUM","PHONE",
+      "PIPE","PISTON","PLANE","PLIERS","PLOW","PRINTER","PULLEY","PUMP","RADAR","RADIO",
+      "RAFT","RAIL","ROCKET","SAW","SCALE","SCISSORS","SCREW","SHOVEL","SPOON","STAPLE",
+      "STOVE","THERMOS","TIMER","TOASTER","TORCH","TOWEL","UMBRELLA","VACUUM","VASE","WHEEL",
+      "WHISTLE","WRENCH","ZIPPER"
+    ];
+
+    const CHALLENGING_WORDS = [
       "ADDRESS","ARM","BACK","BAND","BANK","BARK","BASE","BAT","BEAM","BEAR",
       "BEAT","BILL","BIT","BLOCK","BOARD","BOLT","BOND","BOW","BRACE","BREAK",
       "BRIDGE","BUCK","BUCKLE","CALF","CAN","CASE","CAST","CELL","CHAIN","CHANGE",
@@ -875,7 +891,15 @@
       "NET","NOTE","NUT","ORDER","PACK","PAD","PAGE","PALM","PAN","PARK",
       "PART","PASS","PATCH","PEAK","PEN","PICK","PILE","PIN","PITCH","PLACE",
       "PLANE","PLANT","PLATE","PLAY","PLOT","PLUG","POINT","POLE","POOL","POST",
-      "POT","POUND","PRESS","PUNCH","PUPIL","RACE","RACK","RAKE","RANGE","RANK"
+      "POT","POUND","PRESS","PUNCH","PUPIL","RACE","RACK","RAKE","RANGE","RANK",
+      "RATE","REACH","RECORD","REST","RIDE","RIGHT","RISE","ROUND","ROW","RULE",
+      "RUN","RUSH","SAVE","SCORE","SCREEN","SEASON","SEAT","SECOND","SENSE","SERIES",
+      "SET","SHAPE","SHARE","SHEET","SHIFT","SHOCK","SHOT","SHOW","SIDE","SIGN",
+      "SIZE","SLIP","SMART","SMASH","SMOKE","SNAP","SNOW","SOUND","SPACE","SPARE",
+      "SPARK","SPELL","SPIN","SPIRIT","SPLIT","SPOT","SPREAD","SQUARE","STABLE","STACK",
+      "START","STATE","STAY","STEP","STILL","STOP","STORE","STORM","STORY","STRAIGHT",
+      "STREAM","STRIKE","STRING","STRIP","STUDY","STYLE","SUIT","SUPER","SUPPORT","SWING",
+      "SWITCH","SYSTEM","TAKE","TASTE","TEAR","TELL","TERM","TEST","TIDE","TIME"
     ];
 
     const DIRTY_WORDS = [
@@ -900,15 +924,60 @@
       "SPUNK","SQUIRT","STIFF","STRIP","STRUT","STUD","SUCK","SWALLOW","SWING","TACO",
       "TAINT","TEASE","THIGH","THONG","THREESOME","THRUST","TIGHT","TIT","TOES","TONGUE",
       "TOOL","TOP","TOY","TRAMP","TRIM","TUB","TUG","TWAT","TWERK","UNDIES",
-      "VAGINA","VIBRATE","VIRGIN","VIXEN","VOYEUR","WAND","WANK","WET","WHIP","WHORE"
+      "VAGINA","VIBRATE","VIRGIN","VIXEN","VOYEUR","WAND","WANK","WET","WHIP","WHORE",
+      "BALLGAG","BOOTYCALL","BUTTPLUG","CAMGIRL","DEEPTHROAT","DOMINATRIX","EDGE","FACIAL","FEMDOM","FETISHIST",
+      "GLORYHOLE","HANDCUFFS","HENTAI","LAP DANCE","MILEHIGH","PEGGING","POLEDANCE","SAFEWORD","SPANKING","STRIPPER"
+    ];
+
+    const FANTASY_WORDS = [
+      "ALTAR","AMULET","ARCHMAGE","ARROW","ASH","AXE","BANNER","BARBARIAN","BARREL","BASILISK",
+      "BASTION","BATTLE","BEACON","BLADE","BLOOD","BOW","BRAZIER","BREW","BRONZE","CAULDRON",
+      "CHALICE","CHAMPION","CHIMERA","CITADEL","CLOAK","COIN","COVEN","CROWN","CRYPT","DAGGER",
+      "DAWN","DEMON","DIRE","DOOM","DRAGON","DRAKE","DRUID","DUNGEON","DWARF","ELIXIR",
+      "ELF","EMBER","ENCHANT","FABLE","FANG","FAUN","FEAST","FEY","FLAIL","FLAME",
+      "FLASK","FORGE","GAUNTLET","GEM","GHOUL","GIANT","GOBLIN","GOLEM","GRAIL","GRIMOIRE",
+      "HALBERD","HAMMER","HARPY","HELM","HERALD","HEX","HORDE","HOURGLASS","HYDRA","IDOL",
+      "IMP","INCANTATION","IRON","KILN","KNIGHT","LABYRINTH","LANTERN","LICH","LORE","MACE",
+      "MAGE","MANOR","MANTICORE","MANTLE","MEDAL","MINOTAUR","MIRAGE","MONK","MONSTER","MOON",
+      "MYTH","NECROMANCER","OGRE","OMEN","ORACLE","ORB","PALADIN","PARCHMENT","PENDANT","PHOENIX",
+      "PILLAR","POTION","QUEST","QUILL","RANGER","RAVEN","REALM","RELIC","RIFT","RING",
+      "ROGUE","RUNE","Scepter","SCROLL","SHIELD","SHRIEK","SHRINE","SIEGE","SKELETON","SKULL",
+      "SLAYER","SORCERER","SPEAR","SPELL","SPHINX","SPIRE","STAFF","STEED","STONE","SWORD",
+      "TAVERN","TEMPLAR","THIEF","THRONE","TITAN","TOMB","TOME","TORCH","TOTEM","TOWER",
+      "TROLL","TWILIGHT","UNDEAD","UNICORN","VALKYRIE","VAMPIRE","WARD","WARLOCK","WRAITH","WYVERN"
+    ];
+
+    const SCIFI_WORDS = [
+      "AIRLOCK","ALIEN","ANDROID","ANOMALY","ANTENNA","ARC","ASTEROID","ASTROLABE","ASTRONAUT","ATMOS",
+      "AURORA","BEACON","BEAM","BINARY","BIODOME","BLACKHOLE","BLASTER","BRIDGE","CAPSULE","CARGO",
+      "CELL","CENTRIFUGE","CHIP","CHRONO","CIRCUIT","CLOAK","CLONE","COLONY","COMET","COMMS",
+      "CONSOLE","CORE","COSMOS","CRATER","CRYO","CYBORG","DATA","DRONE","ECLIPSE","EMP",
+      "ENGINE","EXO","EXOSUIT","FACTION","FIELD","FLEET","FLUX","GALAXY","GATE","GENERATOR",
+      "GRAVITY","GRID","HABITAT","HATCH","HOLOGRAM","HULL","HYPER","ION","JET","KERNEL",
+      "LASER","LAUNCH","LIGHTYEAR","LINK","MAINFRAME","MANTLE","MATRIX","MECH","METEOR","MODULE",
+      "MOON","MOTION","NANITE","NEBULA","NODE","NOVA","ORBIT","OUTPOST","OXYGEN","PANEL",
+      "PARSEC","PAYLOAD","PHASE","PHOTON","PLASMA","POD","PORTAL","PROBE","PULSAR","PULSE",
+      "QUASAR","RADAR","RADIATION","REACTOR","RELAY","REMOTE","REPLICANT","ROVER","SCANNER","SECTOR",
+      "SENSOR","SERVER","SHIELD","SHIP","SHUTTLE","SIGNAL","SILO","SINGULARITY","SOLAR","SONAR",
+      "SPACESHIP","SPECTRUM","SPHERE","STAR","STATION","STASIS","SUBSPACE","SYNTH","SYSTEM","TACHYON",
+      "TELEMETRY","TERRAFORM","TETHER","THRUSTER","TIME","TITAN","TOKEN","TORPEDO","TRACKER","TRANSPONDER",
+      "TURBINE","UPLINK","VACUUM","VECTOR","VESSEL","VOID","WARP","WAVE","WORMHOLE","ZERO"
     ];
 
     const WORD_PACKS = [
-      { id: "base", label: "Base", bit: 1, words: BASE_WORDS },
-      { id: "homonyms", label: "Homonyms", bit: 2, words: HOMONYM_WORDS },
-      { id: "dirty", label: "Dirty", bit: 4, words: DIRTY_WORDS }
+      { id: "food", label: "Food", bit: 1, words: FOOD_WORDS },
+      { id: "places", label: "Places", bit: 2, words: PLACE_WORDS },
+      { id: "animals", label: "Animals", bit: 4, words: ANIMAL_WORDS },
+      { id: "objects", label: "Objects", bit: 8, words: OBJECT_WORDS },
+      { id: "challenging", label: "Challenging", bit: 16, words: CHALLENGING_WORDS },
+      { id: "dirty", label: "Dirty", bit: 32, words: DIRTY_WORDS },
+      { id: "fantasy", label: "Fantasy", bit: 64, words: FANTASY_WORDS },
+      { id: "scifi", label: "Sci-Fi", bit: 128, words: SCIFI_WORDS }
     ];
     const ALL_PACK_MASK = WORD_PACKS.reduce((m, p) => m | p.bit, 0);
+    const SEED_INDEX_POOL = Array.from(new Set([
+      ...FOOD_WORDS, ...PLACE_WORDS, ...ANIMAL_WORDS, ...OBJECT_WORDS
+    ]));
 
     function getPackWords(packMask) {
       const seen = new Set();
@@ -924,10 +993,6 @@
         }
       }
       return out;
-    }
-
-    function formatPackNames(packMask) {
-      return WORD_PACKS.filter((p) => (packMask & p.bit) !== 0).map((p) => p.label).join(" + ") || "None";
     }
 
     function fnv1a(str) {
@@ -960,17 +1025,18 @@
       return copy;
     }
 
-    // Join code format: "$$###"
-    // $$ = 2 base-36 chars encoding settings: ((pIdx * 3 + sIdx) * 64 + packMask)
-    //      where pIdx = totalPlayers - 2 (0..4), sIdx = GRID_SIZES index (0..2), packMask = 6-bit mask (1..63)
-    // ### = 3 base-10 digits encoding seedIndex into BASE_WORDS (0..BASE_WORDS.length - 1)
+    // Join code format: "$$$###"
+    // $$$ = 3 base-36 chars encoding ((pIdx * 3 + sIdx) * 256 + packMask)
+    // ### = 3 base-10 digits encoding seedIndex into SEED_INDEX_POOL (0..999)
+    const SEED_MOD = Math.min(1000, SEED_INDEX_POOL.length);
+
     function encodeJoinCode(seedIndex, totalPlayers, gridSize, packMask) {
       const pIdx = totalPlayers - 2;
       const sIdx = GRID_SIZES.indexOf(gridSize);
       const safeMask = packMask & ALL_PACK_MASK;
-      const settingsVal = (pIdx * 3 + sIdx) * 64 + safeMask;
-      const header = settingsVal.toString(36).toUpperCase().padStart(2, "0");
-      const wrappedSeed = ((seedIndex % BASE_WORDS.length) + BASE_WORDS.length) % BASE_WORDS.length;
+      const settingsVal = (pIdx * 3 + sIdx) * 256 + safeMask;
+      const header = settingsVal.toString(36).toUpperCase().padStart(3, "0");
+      const wrappedSeed = ((seedIndex % SEED_MOD) + SEED_MOD) % SEED_MOD;
       const seedStr = String(wrappedSeed).padStart(3, "0");
       return `${header}${seedStr}`;
     }
@@ -978,15 +1044,15 @@
     function decodeJoinCode(code) {
       if (!code) return null;
       const clean = code.trim().toUpperCase();
-      const match = clean.match(/^([0-9A-Z]{2})(\d{3})$/);
+      const match = clean.match(/^([0-9A-Z]{3})(\d{3})$/);
       if (!match) return null;
       const settingsVal = parseInt(match[1], 36);
       const seedIndex = parseInt(match[2], 10);
       if (Number.isNaN(settingsVal) || Number.isNaN(seedIndex)) return null;
-      if (seedIndex < 0 || seedIndex >= BASE_WORDS.length) return null;
+      if (seedIndex < 0 || seedIndex >= SEED_MOD) return null;
 
-      const packMask = settingsVal % 64;
-      const rest = Math.floor(settingsVal / 64);
+      const packMask = settingsVal % 256;
+      const rest = Math.floor(settingsVal / 256);
       const sIdx = rest % 3;
       const pIdx = Math.floor(rest / 3);
 
@@ -995,7 +1061,7 @@
 
       return {
         seedIndex,
-        seedWord: BASE_WORDS[seedIndex],
+        seedWord: SEED_INDEX_POOL[seedIndex],
         totalPlayers: pIdx + 2,
         gridSize: GRID_SIZES[sIdx],
         packMask
@@ -1011,7 +1077,7 @@
       if (!decoded) return null;
       const normalized = encodeJoinCode(decoded.seedIndex, decoded.totalPlayers, decoded.gridSize, decoded.packMask);
       const nextHash = fnv1a(`${normalized}|NEXT`);
-      const nextSeedIndex = nextHash % BASE_WORDS.length;
+      const nextSeedIndex = nextHash % SEED_MOD;
       return encodeJoinCode(nextSeedIndex, decoded.totalPlayers, decoded.gridSize, decoded.packMask);
     }
 
@@ -1041,7 +1107,7 @@
     let lobbyMode = "join";
     let totalPlayers = 4;
     let gridSize = 25;
-    let packMask = 1; // Base selected by default
+    let packMask = 1 | 2 | 4 | 8; // Default to Food + Places + Animals + Objects
     let myPlayer = 1;
     let activeView = "all";
     let activeJoinCode = "";
@@ -1099,7 +1165,6 @@
     const createPanel = document.getElementById("createPanel");
     const joinPanel = document.getElementById("joinPanel");
     const joinCodeInput = document.getElementById("joinCodeInput");
-    const joinMeta = document.getElementById("joinMeta");
     const joinError = document.getElementById("joinError");
     const seatSection = document.getElementById("seatSection");
     const playerPills = document.getElementById("playerPills");
@@ -1107,13 +1172,11 @@
     function generateCreatedLobbyCode() {
       const now = new Date();
       const timeKey = `${now.getFullYear()}${now.getMonth() + 1}${now.getDate()}${now.getHours()}${now.getMinutes()}`;
-      const seedIndex = fnv1a(`${timeKey}|${Date.now()}-${createSeedSalt++}`) % BASE_WORDS.length;
+      const seedIndex = fnv1a(`${timeKey}|${Date.now()}-${createSeedSalt++}`) % SEED_MOD;
       activeJoinCode = encodeJoinCode(seedIndex, totalPlayers, gridSize, packMask);
       saveLastLobbySettings({ totalPlayers, gridSize, packMask });
 
       document.getElementById("createdCodeValue").textContent = activeJoinCode;
-      document.getElementById("createdCodeMeta").textContent =
-        `${totalPlayers}p · ${gridSize} words · ${formatPackNames(packMask)} · Seed: ${BASE_WORDS[seedIndex]}`;
       window.location.hash = encodeURIComponent(activeJoinCode);
       if (myPlayer > totalPlayers) myPlayer = 1;
       renderPlayerPills(totalPlayers);
@@ -1157,10 +1220,10 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = `pill-btn ${isOn ? "active" : ""}`;
-        b.textContent = `${pack.label} (${pack.words.length})`;
+        b.textContent = pack.label;
         b.onclick = () => {
           const next = packMask ^ pack.bit;
-          if (next === 0) return; // Require at least 1 pack
+          if (next === 0) return;
           packMask = next;
           renderLobbyPills();
           if (lobbyMode === "create") generateCreatedLobbyCode();
@@ -1206,11 +1269,9 @@
           totalPlayers = decoded.totalPlayers;
           gridSize = decoded.gridSize;
           packMask = decoded.packMask;
-          joinMeta.textContent = `${decoded.totalPlayers}p · ${decoded.gridSize} words · ${formatPackNames(decoded.packMask)}`;
           if (myPlayer > totalPlayers) myPlayer = 1;
           renderPlayerPills(totalPlayers);
         } else {
-          joinMeta.textContent = "";
           seatSection.classList.add("hidden");
         }
       }
@@ -1223,8 +1284,7 @@
     joinCodeInput.addEventListener("input", () => {
       const decoded = decodeJoinCode(joinCodeInput.value);
       if (!decoded) {
-        joinMeta.textContent = "";
-        joinError.textContent = joinCodeInput.value.trim() ? "Enter a valid 5-character code ($$###)." : "";
+        joinError.textContent = joinCodeInput.value.trim() ? "Enter a valid 6-character code." : "";
         seatSection.classList.add("hidden");
         return;
       }
@@ -1233,7 +1293,6 @@
       totalPlayers = decoded.totalPlayers;
       gridSize = decoded.gridSize;
       packMask = decoded.packMask;
-      joinMeta.textContent = `${decoded.totalPlayers}p · ${decoded.gridSize} words · ${formatPackNames(decoded.packMask)}`;
       if (myPlayer > totalPlayers) myPlayer = 1;
       renderPlayerPills(totalPlayers);
     });
