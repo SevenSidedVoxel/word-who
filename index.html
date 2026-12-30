@@ -1496,7 +1496,7 @@
       const uniqueWords = new Set(guessedByPlayer.map((r) => r[0]));
       if (allSingle && uniqueWords.size === totalPlayers) {
         document.getElementById("winSummary").textContent =
-          "You narrowed it down to every player's secret word.";
+          "You figured out every player's secret word.";
         const chips = document.getElementById("winChips");
         chips.innerHTML = "";
         guessedByPlayer.forEach((r, i) => {
@@ -1509,7 +1509,7 @@
         document.getElementById("winModal").classList.remove("hidden");
       } else {
         document.getElementById("checkFeedback").textContent =
-          "Not quite—each other player needs exactly 1 unique remaining word.";
+          "Not quite. At least one word is incorrect";
       }
     };
 
