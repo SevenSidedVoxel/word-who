@@ -662,14 +662,6 @@
       border: 1px solid rgba(255, 255, 255, 0.45);
     }
 
-    /*
-      BUILD VERSION RULE (for humans and AI assistants):
-      - Whenever asked to generate or update the full single-file HTML, automatically increment
-        the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
-      - Do NOT increment the MAJOR version unless the user explicitly requests a major update
-        (e.g., v1.x -> v2.0).
-      - Always keep this footer text and BUILD_VERSION in sync.
-    */
     .build-footer {
       flex-shrink: 0;
       padding: 2px 0 4px;
@@ -758,7 +750,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.10</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.12</footer>
     </section>
   </div>
 
@@ -794,13 +786,7 @@
   </div>
 
   <script>
-    /*
-     * BUILD VERSION RULE (for humans and AI assistants):
-     * - Whenever asked to generate or update the full single-file HTML, automatically increment
-     *   the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
-     * - Only increment the MAJOR version when explicitly requested by the user (e.g., v1.x -> v2.0).
-     */
-    const BUILD_VERSION = "v1.10";
+    const BUILD_VERSION = "v1.12";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -979,7 +965,8 @@
     function getNextRoundCode(currentJoinCode) {
       const decoded = decodeJoinCode(currentJoinCode);
       if (!decoded) return null;
-      const nextSeed = fnv1a(`${getGameSeed(decoded)}|NEXT`);
+      const nonce = (crypto?.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : Date.now());
+      const nextSeed = fnv1a(`${getGameSeed(decoded)}|NEXT|${nonce}`);
       const nextWord = WORD_LIST[nextSeed % WORD_LIST.length];
       return encodeJoinCode(nextWord, decoded.totalPlayers, decoded.gridSize, decoded.dayOfYear);
     }
@@ -1011,12 +998,13 @@
     let totalPlayers = 4;
     let gridSize = 25;
     let myPlayer = 1;
-    let activeView = "all"; // "all" or player number 1..totalPlayers (including myPlayer)
+    let activeView = "all";
     let activeJoinCode = "";
     let boardWords = [];
-    let secretWords = [];
+    let mySecretWord = "";
+    let expectedDeal = [];
     let perPlayerEliminated = [];
-    let showMarks = true; // shared setting across all views
+    let showMarks = true;
     let createSeedSalt = 0;
 
     let playerNames = DEFAULT_PLAYER_NAMES.slice();
@@ -1209,7 +1197,9 @@
 
       const seed = getGameSeed(decoded);
       boardWords = seededShuffle(WORD_LIST, seed).slice(0, gridSize);
-      secretWords = seededShuffle(boardWords, fnv1a(`${seed}|DEAL`)).slice(0, totalPlayers);
+      const dealt = seededShuffle(boardWords, fnv1a(`${seed}|DEAL`)).slice(0, totalPlayers);
+      mySecretWord = dealt[myPlayer - 1];
+      expectedDeal = dealt.slice();
       perPlayerEliminated = Array.from({ length: totalPlayers }, () => Array(gridSize).fill(false));
       activeView = "all";
       showMarks = true;
@@ -1257,10 +1247,9 @@
 
     function hasAnyMarksInView() {
       if (activeView === myPlayer) return false;
-      const myWord = secretWords[myPlayer - 1];
       const opponents = getOpponentIndices();
       for (let i = 0; i < boardWords.length; i++) {
-        if (boardWords[i] === myWord) continue;
+        if (boardWords[i] === mySecretWord) continue;
         if (activeView === "all") {
           for (const p of opponents) {
             if (perPlayerEliminated[p][i]) return true;
@@ -1338,10 +1327,9 @@
       } else {
         toggleBtn.onclick = () => {
           const nextElim = !hasMarks;
-          const myWord = secretWords[myPlayer - 1];
           const opponents = getOpponentIndices();
           for (let i = 0; i < boardWords.length; i++) {
-            if (boardWords[i] === myWord) continue;
+            if (boardWords[i] === mySecretWord) continue;
             if (activeView === "all") {
               for (const p of opponents) perPlayerEliminated[p][i] = nextElim;
             } else {
@@ -1358,11 +1346,10 @@
 
     function getSingleRemainingByPlayer() {
       const byCard = new Map();
-      const myWord = secretWords[myPlayer - 1];
       for (const p of getOpponentIndices()) {
         const remaining = [];
         for (let i = 0; i < boardWords.length; i++) {
-          if (boardWords[i] === myWord) continue;
+          if (boardWords[i] === mySecretWord) continue;
           if (!perPlayerEliminated[p][i]) remaining.push(i);
         }
         if (remaining.length === 1) {
@@ -1377,14 +1364,13 @@
 
     function updateCheckButton() {
       const checkBtn = document.getElementById("checkWinBtn");
-      const myWord = secretWords[myPlayer - 1];
       const opponents = getOpponentIndices();
       const chosenWords = new Set();
 
-      if (myWord) chosenWords.add(myWord);
+      if (mySecretWord) chosenWords.add(mySecretWord);
       for (let i = 0; i < boardWords.length; i++) {
         const word = boardWords[i];
-        if (word === myWord) continue;
+        if (word === mySecretWord) continue;
         if (opponents.some((p) => !perPlayerEliminated[p][i])) {
           chosenWords.add(word);
         }
@@ -1403,7 +1389,6 @@
 
       const isAll = activeView === "all";
       const isMeView = activeView === myPlayer;
-      const myWord = secretWords[myPlayer - 1];
       const myColor = getPlayerColor(myPlayer);
       const opponents = getOpponentIndices();
       const narrowedMap = (isAll && showMarks) ? getSingleRemainingByPlayer() : new Map();
@@ -1412,7 +1397,7 @@
         const card = document.createElement("div");
         card.className = "word-card" + (isMeView ? " readonly" : "");
 
-        const isOwnWord = word === myWord;
+        const isOwnWord = word === mySecretWord;
         const elimOpponents = opponents.filter((p) => perPlayerEliminated[p][idx]);
         const isElimInView = isAll
           ? opponents.length > 0 && elimOpponents.length === opponents.length
@@ -1428,7 +1413,6 @@
         span.textContent = word;
         card.appendChild(span);
 
-        // Only ever highlight the current player's own secret word
         if (isOwnWord && showMarks) {
           card.classList.add("own-word-highlighted");
           card.style.setProperty("--own-color", myColor);
@@ -1483,29 +1467,44 @@
     }
 
     document.getElementById("checkWinBtn").onclick = () => {
-      const myWord = secretWords[myPlayer - 1];
       const guessedByPlayer = [];
       for (let p = 0; p < totalPlayers; p++) {
         if (p === myPlayer - 1) {
-          guessedByPlayer.push([myWord]);
+          guessedByPlayer.push([mySecretWord]);
         } else {
-          guessedByPlayer.push(boardWords.filter((w, i) => w !== myWord && !perPlayerEliminated[p][i]));
+          guessedByPlayer.push(boardWords.filter((w, i) => w !== mySecretWord && !perPlayerEliminated[p][i]));
         }
       }
+
       const allSingle = guessedByPlayer.every((r) => r.length === 1);
       const uniqueWords = new Set(guessedByPlayer.map((r) => r[0]));
-      if (allSingle && uniqueWords.size === totalPlayers) {
+      const allCorrect =
+        allSingle &&
+        uniqueWords.size === totalPlayers &&
+        guessedByPlayer.every((r, i) => r[0] === expectedDeal[i]);
+
+      if (allCorrect) {
         document.getElementById("winSummary").textContent =
           "You figured out every player's secret word.";
         const chips = document.getElementById("winChips");
         chips.innerHTML = "";
-        guessedByPlayer.forEach((r, i) => {
+
+        const ownChip = document.createElement("span");
+        ownChip.className = "win-chip";
+        ownChip.style.borderColor = getPlayerColor(myPlayer);
+        ownChip.textContent = `${getPlayerName(myPlayer)} (me): ${mySecretWord}`;
+        chips.appendChild(ownChip);
+
+        const dedupedRemaining = Array.from(new Set(
+          guessedByPlayer.filter((_, i) => i !== myPlayer - 1).map((r) => r[0])
+        ));
+        dedupedRemaining.forEach((word) => {
           const chip = document.createElement("span");
           chip.className = "win-chip";
-          chip.style.borderColor = getPlayerColor(i + 1);
-          chip.textContent = `${getPlayerName(i + 1)}: ${r[0]}`;
+          chip.textContent = word;
           chips.appendChild(chip);
         });
+
         document.getElementById("winModal").classList.remove("hidden");
       } else {
         document.getElementById("checkFeedback").textContent =
