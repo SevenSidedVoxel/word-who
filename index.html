@@ -49,37 +49,45 @@
 
     h1 {
       margin: 0 0 6px;
-      font-size: 1.6rem;
+      font-size: 1.75rem;
       letter-spacing: -0.02em;
+      text-align: center;
     }
 
     .subtitle {
-      margin: 0 0 14px;
+      margin: 0 0 16px;
       color: var(--muted);
       font-size: 0.92rem;
+      text-align: center;
     }
 
-    .tabs {
+    .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
+      padding: 4px;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
     }
 
-    .tab-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    .mode-btn {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.active {
       background: var(--surface-2);
       color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
 
     label {
@@ -148,22 +156,33 @@
       border-color: var(--accent);
     }
 
+    .btn.icon-btn {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
     .btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
+    .code-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
     .code-box {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px;
+      padding: 12px 14px;
       border-radius: 10px;
       background: var(--bg);
       border: 1px dashed var(--border);
-      margin: 12px 0;
     }
 
     .code-value {
@@ -171,6 +190,12 @@
       font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: 0.05em;
+    }
+
+    .copy-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .error-text {
@@ -374,44 +399,45 @@
     <!-- LOBBY SCREEN -->
     <section id="lobbyScreen" class="card">
       <h1>Word Who?</h1>
-      <p class="subtitle">Zero-server deduction party game. Create a lobby or join with a code/link.</p>
+      <p class="subtitle">Zero-server deduction party game. Join with a code/link or create a lobby.</p>
 
-      <div class="tabs">
-        <button id="tabCreate" class="tab-btn active" type="button">Create Lobby</button>
-        <button id="tabJoin" class="tab-btn" type="button">Join Lobby</button>
+      <div class="mode-switch" role="tablist" aria-label="Lobby mode">
+        <button id="tabJoin" class="mode-btn active" type="button" role="tab" aria-selected="true">Join Lobby</button>
+        <button id="tabCreate" class="mode-btn" type="button" role="tab" aria-selected="false">Create Lobby</button>
       </div>
 
-      <div id="createPanel">
+      <div id="joinPanel">
+        <label for="joinCodeInput">Join Code (e.g. ANCHOR 2194)</label>
+        <input id="joinCodeInput" type="text" placeholder="SEEDWORD 0000" autocomplete="off" />
+        <div id="joinError" class="error-text"></div>
+      </div>
+
+      <div id="createPanel" class="hidden">
         <label>Total Players</label>
         <div id="playerCountPills" class="pill-row"></div>
 
         <label>Grid Size</label>
         <div id="gridSizePills" class="pill-row"></div>
 
-        <button id="createLobbyBtn" class="btn primary" type="button">Create / Re-roll Lobby Code</button>
-
-        <div id="createdCodeBox" class="code-box hidden">
-          <div>
-            <div style="font-size:0.78rem;color:var(--muted);">Join Code</div>
-            <div id="createdCodeValue" class="code-value"></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div>
+              <div style="font-size:0.78rem;color:var(--muted);">Join Code</div>
+              <div id="createdCodeValue" class="code-value"></div>
+            </div>
+            <button id="reloadCodeBtn" class="btn icon-btn" type="button" title="Regenerate seed word" aria-label="Regenerate seed word">↻</button>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="copy-row">
             <button id="copyCodeBtn" class="btn" type="button">Copy Code</button>
             <button id="copyLinkBtn" class="btn" type="button">Copy Link</button>
           </div>
         </div>
       </div>
 
-      <div id="joinPanel" class="hidden">
-        <label for="joinCodeInput">Join Code (e.g. ANCHOR 2194)</label>
-        <input id="joinCodeInput" type="text" placeholder="SEEDWORD 0000" autocomplete="off" />
-        <div id="joinError" class="error-text"></div>
-      </div>
-
       <div id="seatSection" class="hidden" style="margin-top:12px;">
         <label>I am Player #</label>
         <div id="seatPills" class="pill-row"></div>
-        <button id="enterGameBtn" class="btn primary" type="button">Enter Game</button>
+        <button id="enterGameBtn" class="btn primary" type="button" style="width:100%;">Enter Game</button>
       </div>
     </section>
 
@@ -443,7 +469,7 @@
         <button id="checkWinBtn" class="btn primary" type="button">Check Match</button>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.0</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.1</footer>
     </section>
   </div>
 
@@ -497,7 +523,7 @@
      *   the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
      * - Only increment the MAJOR version when explicitly requested by the user (e.g., v1.x -> v2.0).
      */
-    const BUILD_VERSION = "v1.0";
+    const BUILD_VERSION = "v1.1";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -722,11 +748,11 @@
     }
 
     // State
-    let lobbyMode = "create";
+    let lobbyMode = "join";
     let totalPlayers = 4;
     let gridSize = 25;
     let myPlayer = 1;
-    let activeView = "all"; // "all" or 1..totalPlayers
+    let activeView = "all";
     let activeJoinCode = "";
     let boardWords = [];
     let secretWords = [];
@@ -780,6 +806,19 @@
     const seatSection = document.getElementById("seatSection");
     const seatPills = document.getElementById("seatPills");
 
+    function generateCreatedLobbyCode() {
+      const now = new Date();
+      const timeKey = `${now.getFullYear()}${now.getMonth() + 1}${now.getDate()}${now.getHours()}${now.getMinutes()}`;
+      const seedWord = WORD_LIST[fnv1a(`${timeKey}|${Date.now()}-${createSeedSalt++}`) % WORD_LIST.length];
+      activeJoinCode = encodeJoinCode(seedWord, totalPlayers, gridSize, getDayOfYear());
+      saveLastLobbySettings({ totalPlayers, gridSize });
+
+      document.getElementById("createdCodeValue").textContent = activeJoinCode;
+      window.location.hash = encodeURIComponent(activeJoinCode);
+      if (myPlayer > totalPlayers) myPlayer = 1;
+      renderSeatPills(totalPlayers);
+    }
+
     function renderLobbyPills() {
       const pcWrap = document.getElementById("playerCountPills");
       pcWrap.innerHTML = "";
@@ -788,7 +827,11 @@
         b.type = "button";
         b.className = `pill-btn ${n === totalPlayers ? "active" : ""}`;
         b.textContent = `${n} Players`;
-        b.onclick = () => { totalPlayers = n; renderLobbyPills(); };
+        b.onclick = () => {
+          totalPlayers = n;
+          renderLobbyPills();
+          if (lobbyMode === "create") generateCreatedLobbyCode();
+        };
         pcWrap.appendChild(b);
       }
 
@@ -799,7 +842,11 @@
         b.type = "button";
         b.className = `pill-btn ${sz === gridSize ? "active" : ""}`;
         b.textContent = `${sz} Words`;
-        b.onclick = () => { gridSize = sz; renderLobbyPills(); };
+        b.onclick = () => {
+          gridSize = sz;
+          renderLobbyPills();
+          if (lobbyMode === "create") generateCreatedLobbyCode();
+        };
         gsWrap.appendChild(b);
       });
     }
@@ -825,28 +872,33 @@
 
     function switchLobbyMode(mode) {
       lobbyMode = mode;
-      tabCreate.classList.toggle("active", mode === "create");
-      tabJoin.classList.toggle("active", mode === "join");
-      createPanel.classList.toggle("hidden", mode !== "create");
-      joinPanel.classList.toggle("hidden", mode !== "join");
+      const isJoin = mode === "join";
+      tabJoin.classList.toggle("active", isJoin);
+      tabCreate.classList.toggle("active", !isJoin);
+      tabJoin.setAttribute("aria-selected", String(isJoin));
+      tabCreate.setAttribute("aria-selected", String(!isJoin));
+      joinPanel.classList.toggle("hidden", !isJoin);
+      createPanel.classList.toggle("hidden", isJoin);
+
+      if (!isJoin) {
+        generateCreatedLobbyCode();
+      } else {
+        const decoded = decodeJoinCode(joinCodeInput.value);
+        if (decoded) {
+          activeJoinCode = joinCodeInput.value.trim().toUpperCase();
+          totalPlayers = decoded.totalPlayers;
+          gridSize = decoded.gridSize;
+          if (myPlayer > totalPlayers) myPlayer = 1;
+          renderSeatPills(totalPlayers);
+        } else {
+          seatSection.classList.add("hidden");
+        }
+      }
     }
 
-    tabCreate.onclick = () => switchLobbyMode("create");
     tabJoin.onclick = () => switchLobbyMode("join");
-
-    document.getElementById("createLobbyBtn").onclick = () => {
-      const now = new Date();
-      const timeKey = `${now.getFullYear()}${now.getMonth() + 1}${now.getDate()}${now.getHours()}${now.getMinutes()}`;
-      const seedWord = WORD_LIST[fnv1a(`${timeKey}|${Date.now()}-${createSeedSalt++}`) % WORD_LIST.length];
-      activeJoinCode = encodeJoinCode(seedWord, totalPlayers, gridSize, getDayOfYear());
-      saveLastLobbySettings({ totalPlayers, gridSize });
-
-      document.getElementById("createdCodeValue").textContent = activeJoinCode;
-      document.getElementById("createdCodeBox").classList.remove("hidden");
-      window.location.hash = encodeURIComponent(activeJoinCode);
-      if (myPlayer > totalPlayers) myPlayer = 1;
-      renderSeatPills(totalPlayers);
-    };
+    tabCreate.onclick = () => switchLobbyMode("create");
+    document.getElementById("reloadCodeBtn").onclick = () => generateCreatedLobbyCode();
 
     joinCodeInput.addEventListener("input", () => {
       const decoded = decodeJoinCode(joinCodeInput.value);
@@ -856,7 +908,7 @@
         return;
       }
       joinError.textContent = "";
-      activeJoinCode = `${decoded.seedWord} ${joinCodeInput.value.trim().split(/\s+/)[1]}`;
+      activeJoinCode = joinCodeInput.value.trim().toUpperCase();
       totalPlayers = decoded.totalPlayers;
       gridSize = decoded.gridSize;
       if (myPlayer > totalPlayers) myPlayer = 1;
@@ -886,8 +938,7 @@
 
       const seed = getGameSeed(decoded);
       boardWords = seededShuffle(WORD_LIST, seed).slice(0, gridSize);
-      const dealt = seededShuffle(boardWords, fnv1a(`${seed}|DEAL`)).slice(0, totalPlayers);
-      secretWords = dealt;
+      secretWords = seededShuffle(boardWords, fnv1a(`${seed}|DEAL`)).slice(0, totalPlayers);
       perPlayerEliminated = Array.from({ length: totalPlayers }, () => Array(gridSize).fill(false));
       activeView = "all";
       showOwnHighlight = true;
@@ -909,7 +960,7 @@
       gameScreen.classList.add("hidden");
       lobbyScreen.classList.remove("hidden");
       renderLobbyPills();
-      if (activeJoinCode) renderSeatPills(totalPlayers);
+      switchLobbyMode(lobbyMode);
     };
 
     document.getElementById("toggleOwnBtn").onclick = () => {
@@ -1084,8 +1135,7 @@
     document.getElementById("checkWinBtn").onclick = () => {
       const remainingPerPlayer = [];
       for (let p = 0; p < totalPlayers; p++) {
-        const rem = boardWords.filter((w, i) => !perPlayerEliminated[p][i]);
-        remainingPerPlayer.push(rem);
+        remainingPerPlayer.push(boardWords.filter((w, i) => !perPlayerEliminated[p][i]));
       }
       const allSingle = remainingPerPlayer.every((r) => r.length === 1);
       const uniqueWords = new Set(remainingPerPlayer.map((r) => r[0]));
@@ -1198,6 +1248,8 @@
         joinCodeInput.value = urlCode;
         switchLobbyMode("join");
         renderSeatPills(totalPlayers);
+      } else {
+        switchLobbyMode("join");
       }
     })();
   </script>
