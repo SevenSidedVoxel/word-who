@@ -213,6 +213,19 @@
       border-color: var(--accent);
     }
 
+    .btn.first-btn {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--text);
+      width: 100%;
+    }
+
+    .btn.first-btn.claimed {
+      background: color-mix(in srgb, #f59e0b 20%, var(--bg));
+      border-color: #f59e0b;
+      color: #fcd34d;
+    }
+
     .btn.icon-btn {
       padding: 6px 10px;
       font-size: 14px;
@@ -311,6 +324,18 @@
       text-overflow: ellipsis;
       min-width: 0;
       flex: 0 1 auto;
+    }
+
+    .score-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--success) 16%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--success) 45%, transparent);
+      color: #86efac;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .edit-name-btn {
@@ -601,6 +626,12 @@
       cursor: pointer;
     }
 
+    #checkWinBtn:disabled {
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: default;
+    }
+
     .check-feedback {
       font-size: 11px;
       font-weight: 700;
@@ -645,7 +676,7 @@
       gap: 10px;
     }
 
-    select, input[type="color"] {
+    select, input[type="color"], input[type="number"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
@@ -657,6 +688,31 @@
       border-color: var(--success);
       border-width: 2px;
       text-align: center;
+    }
+
+    .win-meta {
+      background: var(--bg);
+      border: 1px solid var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+    }
+
+    .win-timestamp {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .win-points {
+      font-size: 14px;
+      font-weight: 900;
+      color: #4ade80;
     }
 
     .win-words {
@@ -761,6 +817,7 @@
         <div class="player-badge">
           <span class="player-swatch" id="playerSwatch"></span>
           <div class="player-title" id="playerTitle">Player 1</div>
+          <span class="score-pill" id="scorePill" title="Total Score">0 pts</span>
           <button class="edit-name-btn" id="editPlayerBtn" type="button" title="Edit player" aria-label="Edit player">✎</button>
         </div>
         <div class="top-right">
@@ -779,11 +836,11 @@
       </div>
 
       <div class="check-wrap" id="checkWrap">
-        <button id="checkWinBtn" type="button" class="hidden">Check Answer</button>
+        <button id="checkWinBtn" type="button" class="hidden">Check Answer (3 left)</button>
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.19</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.21</footer>
     </section>
   </div>
 
@@ -792,6 +849,12 @@
     <div class="modal-card win-card">
       <h2 style="margin:0;font-size:28px;color:#4ade80;">You Win!</h2>
       <p id="winSummary" style="margin:0;color:var(--muted);font-size:14px;"></p>
+      <div class="win-meta">
+        <div class="win-points" id="winPointsBreakdown">+4 pts</div>
+        <div style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;">Solved at</div>
+        <div class="win-timestamp" id="winTimestamp">00:00:00.000</div>
+      </div>
+      <button id="claimFirstBtn" class="btn first-btn" type="button">I got it first! (+2 pts)</button>
       <div id="winChips" class="win-words"></div>
       <div style="display:flex;gap:8px;">
         <button id="winLobbyBtn" class="btn" type="button" style="flex:1;">New Game</button>
@@ -812,6 +875,14 @@
         <label for="playerColorInput" style="margin:0;">Color</label>
         <input id="playerColorInput" type="color" />
       </div>
+      <div class="modal-row">
+        <label for="playerScoreInput" style="margin:0;">Score</label>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="playerScoreInput" type="number" min="0" step="1" style="width:76px;" />
+          <button id="setScoreBtn" class="btn" type="button" style="padding:6px 10px;">Set</button>
+          <button id="resetScoreBtn" class="btn" type="button" style="padding:6px 10px;">Reset</button>
+        </div>
+      </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button id="closePlayerBtn" class="btn primary" type="button">Done</button>
       </div>
@@ -819,16 +890,21 @@
   </div>
 
   <script>
-    const BUILD_VERSION = "v1.19";
+    const BUILD_VERSION = "v1.21";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
 
     const GRID_SIZES = [20, 25, 30];
+    const MAX_CHECKS = 3;
+    const BASE_WIN_POINTS = 4;
+    const CLEAN_BONUS_POINTS = 2;
+    const FIRST_BONUS_POINTS = 2;
     const DEFAULT_PLAYER_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7", "#ec4899"];
     const DEFAULT_PLAYER_NAMES = ["Red", "Blue", "Green", "Amber", "Purple", "Pink"];
     const CACHE_PREFIX = "wordwho:v1:";
     const LOBBY_PREFS_KEY = `${CACHE_PREFIX}lastLobby`;
+    const SCORE_KEY = `${CACHE_PREFIX}score`;
 
     // Prefiltered word packs (single words <= 8 chars, multi-word phrases allowed)
     const FOOD_WORDS = [
@@ -1177,6 +1253,14 @@
       return encodeJoinCode(nextSeedIndex, decoded.totalPlayers, decoded.gridSize, decoded.packMask);
     }
 
+    function formatTimestamp(date = new Date()) {
+      const hh = String(date.getHours()).padStart(2, "0");
+      const mm = String(date.getMinutes()).padStart(2, "0");
+      const ss = String(date.getSeconds()).padStart(2, "0");
+      const ms = String(date.getMilliseconds()).padStart(3, "0");
+      return `${hh}:${mm}:${ss}.${ms}`;
+    }
+
     function savePlayerPrefs(playerNum, prefs) {
       try { localStorage.setItem(`${CACHE_PREFIX}player:${playerNum}`, JSON.stringify(prefs)); } catch {}
     }
@@ -1199,6 +1283,18 @@
       } catch { return null; }
     }
 
+    function saveScore(val) {
+      try { localStorage.setItem(SCORE_KEY, String(val)); } catch {}
+    }
+
+    function loadScore() {
+      try {
+        const raw = localStorage.getItem(SCORE_KEY);
+        const n = raw ? parseInt(raw, 10) : 0;
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      } catch { return 0; }
+    }
+
     // State
     let lobbyMode = "join";
     let totalPlayers = 4;
@@ -1214,6 +1310,12 @@
     let perPlayerEliminated = [];
     let showMarks = true;
     let createSeedSalt = 0;
+
+    let totalScore = loadScore();
+    let checksUsed = 0;
+    let roundSolved = false;
+    let roundFirstClaimed = false;
+    let roundEarnedClean = false;
 
     let playerNames = DEFAULT_PLAYER_NAMES.slice();
     let playerColors = DEFAULT_PLAYER_COLORS.slice();
@@ -1266,6 +1368,29 @@
     const seatSection = document.getElementById("seatSection");
     const playerPills = document.getElementById("playerPills");
     const customPacksWrap = document.getElementById("customPacksWrap");
+
+    function updateScoreDisplay() {
+      const pill = document.getElementById("scorePill");
+      if (pill) pill.textContent = `${totalScore} pts`;
+    }
+
+    function applyManualScore(next) {
+      const n = Math.max(0, Math.floor(Number(next) || 0));
+      totalScore = n;
+      saveScore(totalScore);
+      updateScoreDisplay();
+      document.getElementById("playerScoreInput").value = String(totalScore);
+    }
+
+    function updateWinPointsBreakdown() {
+      const el = document.getElementById("winPointsBreakdown");
+      if (!el) return;
+      const total = BASE_WIN_POINTS + (roundEarnedClean ? CLEAN_BONUS_POINTS : 0) + (roundFirstClaimed ? FIRST_BONUS_POINTS : 0);
+      const parts = [`+${BASE_WIN_POINTS} solve`];
+      if (roundEarnedClean) parts.push(`+${CLEAN_BONUS_POINTS} clean`);
+      if (roundFirstClaimed) parts.push(`+${FIRST_BONUS_POINTS} first`);
+      el.textContent = `+${total} pts (${parts.join(" · ")})`;
+    }
 
     function generateCreatedLobbyCode() {
       const baseDay = getDayOfYear();
@@ -1463,14 +1588,24 @@
       activeView = "all";
       showMarks = true;
 
+      checksUsed = 0;
+      roundSolved = false;
+      roundFirstClaimed = false;
+      roundEarnedClean = false;
+
       window.location.hash = encodeURIComponent(activeJoinCode);
       document.getElementById("gamePill").textContent = activeJoinCode;
       document.getElementById("checkFeedback").textContent = "";
       document.getElementById("winModal").classList.add("hidden");
 
+      const claimBtn = document.getElementById("claimFirstBtn");
+      claimBtn.classList.remove("claimed");
+      claimBtn.textContent = `I got it first! (+${FIRST_BONUS_POINTS} pts)`;
+
       lobbyScreen.classList.add("hidden");
       gameScreen.classList.remove("hidden");
       updateHeaderDisplay();
+      updateScoreDisplay();
       renderViewBar();
       renderGrid();
     }
@@ -1595,7 +1730,9 @@
               perPlayerEliminated[activeView - 1][i] = nextElim;
             }
           }
-          document.getElementById("checkFeedback").textContent = "";
+          if (checksUsed < MAX_CHECKS) {
+            document.getElementById("checkFeedback").textContent = "";
+          }
           renderViewBar();
           renderGrid();
         };
@@ -1636,11 +1773,25 @@
 
     function updateCheckButton() {
       const checkBtn = document.getElementById("checkWinBtn");
+      const feedback = document.getElementById("checkFeedback");
       const markedWords = getMarkedOpponentWords();
       const expectedOpponentsCount = totalPlayers - 1;
-      const ready = markedWords.size === expectedOpponentsCount;
+      const lockedOut = checksUsed >= MAX_CHECKS && !roundSolved;
+      const remaining = Math.max(0, MAX_CHECKS - checksUsed);
+
+      if (lockedOut) {
+        checkBtn.classList.remove("hidden");
+        checkBtn.disabled = true;
+        checkBtn.textContent = "Out of checks (0 left)";
+        feedback.textContent = "No checks left this round (0 pts).";
+        return;
+      }
+
+      const ready = markedWords.size === expectedOpponentsCount && !roundSolved;
+      checkBtn.disabled = false;
+      checkBtn.textContent = `Check Answer (${remaining} left)`;
       checkBtn.classList.toggle("hidden", !ready);
-      if (!ready) document.getElementById("checkFeedback").textContent = "";
+      if (!ready && !roundSolved) feedback.textContent = "";
     }
 
     function renderGrid() {
@@ -1718,7 +1869,9 @@
           } else {
             perPlayerEliminated[activeView - 1][idx] = !perPlayerEliminated[activeView - 1][idx];
           }
-          document.getElementById("checkFeedback").textContent = "";
+          if (checksUsed < MAX_CHECKS) {
+            document.getElementById("checkFeedback").textContent = "";
+          }
           renderViewBar();
           renderGrid();
         };
@@ -1729,6 +1882,8 @@
     }
 
     document.getElementById("checkWinBtn").onclick = () => {
+      if (roundSolved || checksUsed >= MAX_CHECKS) return;
+
       const markedWords = getMarkedOpponentWords();
       const expectedWords = new Set(
         expectedDeal.filter((_, i) => i !== myPlayer - 1)
@@ -1738,9 +1893,26 @@
         markedWords.size === expectedWords.size &&
         Array.from(expectedWords).every((w) => markedWords.has(w));
 
+      checksUsed++;
+
       if (allCorrect) {
+        roundSolved = true;
+        roundEarnedClean = checksUsed === 1;
+        roundFirstClaimed = false;
+
+        totalScore += BASE_WIN_POINTS + (roundEarnedClean ? CLEAN_BONUS_POINTS : 0);
+        saveScore(totalScore);
+        updateScoreDisplay();
+
         document.getElementById("winSummary").textContent =
           "You figured out every player's secret word.";
+        document.getElementById("winTimestamp").textContent = formatTimestamp();
+        updateWinPointsBreakdown();
+
+        const claimBtn = document.getElementById("claimFirstBtn");
+        claimBtn.classList.remove("claimed");
+        claimBtn.textContent = `I got it first! (+${FIRST_BONUS_POINTS} pts)`;
+
         const chips = document.getElementById("winChips");
         chips.innerHTML = "";
 
@@ -1756,11 +1928,31 @@
           chips.appendChild(chip);
         });
 
+        updateCheckButton();
         document.getElementById("winModal").classList.remove("hidden");
       } else {
-        document.getElementById("checkFeedback").textContent =
-          "Not quite. At least one word is incorrect";
+        const remaining = MAX_CHECKS - checksUsed;
+        updateCheckButton();
+        if (remaining > 0) {
+          document.getElementById("checkFeedback").textContent =
+            `Not quite. ${remaining} check${remaining === 1 ? "" : "s"} left.`;
+        }
       }
+    };
+
+    document.getElementById("claimFirstBtn").onclick = () => {
+      if (!roundSolved) return;
+      roundFirstClaimed = !roundFirstClaimed;
+      totalScore += roundFirstClaimed ? FIRST_BONUS_POINTS : -FIRST_BONUS_POINTS;
+      saveScore(totalScore);
+      updateScoreDisplay();
+      updateWinPointsBreakdown();
+
+      const btn = document.getElementById("claimFirstBtn");
+      btn.classList.toggle("claimed", roundFirstClaimed);
+      btn.textContent = roundFirstClaimed
+        ? `✓ Claimed First (+${FIRST_BONUS_POINTS} pts)`
+        : `I got it first! (+${FIRST_BONUS_POINTS} pts)`;
     };
 
     document.getElementById("nextRoundBtn").onclick = () => {
@@ -1778,6 +1970,7 @@
     const playerModalTitle = document.getElementById("playerModalTitle");
     const playerNameInput = document.getElementById("playerNameInput");
     const playerColorInput = document.getElementById("playerColorInput");
+    const playerScoreInput = document.getElementById("playerScoreInput");
     let editingPlayerNum = 1;
 
     document.getElementById("editPlayerBtn").onclick = () => {
@@ -1785,6 +1978,7 @@
       playerModalTitle.textContent = `Edit Player ${editingPlayerNum}`;
       playerNameInput.value = getPlayerName(editingPlayerNum);
       playerColorInput.value = getPlayerColor(editingPlayerNum);
+      playerScoreInput.value = String(totalScore);
       playerModal.classList.remove("hidden");
       playerNameInput.focus();
     };
@@ -1813,6 +2007,9 @@
       if (!lobbyScreen.classList.contains("hidden")) renderPlayerPills(totalPlayers);
     };
 
+    document.getElementById("setScoreBtn").onclick = () => applyManualScore(playerScoreInput.value);
+    document.getElementById("resetScoreBtn").onclick = () => applyManualScore(0);
+
     document.getElementById("closePlayerBtn").onclick = () => playerModal.classList.add("hidden");
     playerModal.addEventListener("click", (e) => {
       if (e.target === playerModal) playerModal.classList.add("hidden");
@@ -1830,6 +2027,7 @@
       }
       selectedPreset = getPresetIdForMask(packMask);
       hydratePlayerPrefs(myPlayer);
+      updateScoreDisplay();
       renderLobbyPills();
 
       const urlCode = getCodeFromUrl();
