@@ -32,6 +32,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      overflow-x: hidden;
     }
 
     button, input, select {
@@ -50,6 +51,7 @@
       flex-direction: column;
       padding: 12px;
       gap: 10px;
+      min-width: 0;
     }
 
     /* Lobby Screen */
@@ -222,7 +224,7 @@
       margin-top: 6px;
     }
 
-    /* Game Screen — reference-style top bar & view switcher */
+    /* Game Screen */
     #gameScreen {
       width: 100%;
       max-width: 640px;
@@ -234,6 +236,7 @@
       border-radius: 14px;
       border: 1px solid var(--surface-2);
       background: var(--bg);
+      min-width: 0;
     }
 
     .top-bar {
@@ -244,33 +247,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      min-width: 0;
     }
 
     .player-badge {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
-      flex: 1;
+      flex: 1 1 auto;
+      overflow: hidden;
     }
 
     .player-swatch {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
 
     .player-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 0.01em;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .edit-name-btn {
@@ -278,11 +284,12 @@
       border: 1px solid var(--surface-2);
       color: var(--muted);
       border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 10px;
+      padding: 3px 6px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+      line-height: 1;
     }
 
     .edit-name-btn:hover {
@@ -293,12 +300,12 @@
     .top-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .icon-btn-sm {
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 7px;
       border: 1px solid var(--surface-2);
       background: var(--surface);
@@ -307,6 +314,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      line-height: 1.1;
     }
 
     .game-pill {
@@ -315,11 +323,34 @@
       background: var(--surface);
       border: 1px solid var(--surface-2);
       border-radius: 999px;
-      padding: 2px 8px;
+      padding: 2px 7px;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       white-space: nowrap;
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 480px) {
+      .top-bar {
+        flex-wrap: wrap;
+        row-gap: 5px;
+      }
+
+      .player-badge {
+        flex: 1 1 60%;
+      }
+
+      .top-right {
+        flex: 0 0 auto;
+        margin-left: auto;
+      }
+
+      .game-pill {
+        max-width: 88px;
+      }
     }
 
     /* View Switcher Bar */
@@ -329,14 +360,15 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       padding: 6px 8px;
       background: var(--surface);
       border-bottom: 1px solid var(--surface-2);
+      min-width: 0;
     }
 
     .view-btn {
-      height: 32px;
+      height: 30px;
       border-radius: 999px;
       border: 2px solid transparent;
       background: var(--bg);
@@ -352,11 +384,11 @@
     }
 
     .view-btn.all-btn {
-      padding: 0 11px;
+      padding: 0 10px;
     }
 
     .view-btn.color-btn {
-      width: 32px;
+      width: 30px;
       padding: 0;
     }
 
@@ -370,12 +402,13 @@
       width: 1px;
       height: 20px;
       background: var(--border);
-      margin: 0 2px;
+      margin: 0 1px;
+      flex-shrink: 0;
     }
 
     .clear-btn {
-      height: 32px;
-      padding: 0 10px;
+      height: 30px;
+      padding: 0 9px;
       border-radius: 999px;
       border: 1px solid var(--surface-2);
       background: var(--bg);
@@ -384,10 +417,22 @@
       font-weight: 700;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       cursor: pointer;
       flex-shrink: 0;
       white-space: nowrap;
+    }
+
+    .clear-btn.icon-only {
+      width: 30px;
+      padding: 0;
+      font-size: 13px;
+    }
+
+    .clear-btn.is-hidden {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     /* Word Grid */
@@ -495,7 +540,7 @@
       gap: 4px;
     }
 
-    #check-btn {
+    #checkWinBtn {
       width: 100%;
       max-width: 420px;
       padding: 9px 14px;
@@ -547,6 +592,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .modal-warning {
+      margin: 0;
+      font-size: 12px;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.35;
     }
 
     select, input[type="color"] {
@@ -661,13 +717,13 @@
         <div class="player-badge">
           <span class="player-swatch" id="playerSwatch"></span>
           <div class="player-title" id="playerTitle">Player 1</div>
-          <button class="edit-name-btn" id="styleBtn" type="button">Style</button>
+          <button class="edit-name-btn" id="editSeatBtn" type="button" title="Edit current seat" aria-label="Edit current seat">✎</button>
         </div>
         <div class="top-right">
           <div class="game-pill" id="gamePill">—</div>
           <button class="icon-btn-sm" id="shareGameLinkBtn" type="button">Link</button>
-          <button class="icon-btn-sm" id="toggleOwnBtn" type="button">Hide Own</button>
-          <button class="icon-btn-sm" id="backLobbyBtn" type="button">Lobby</button>
+          <button class="icon-btn-sm" id="settingsBtn" type="button" title="Theme settings" aria-label="Theme settings">⚙</button>
+          <button class="icon-btn-sm" id="backLobbyBtn" type="button">New Game</button>
         </div>
       </div>
 
@@ -682,7 +738,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.4</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.6</footer>
     </section>
   </div>
 
@@ -693,18 +749,36 @@
       <p id="winSummary" style="margin:0;color:var(--muted);font-size:14px;"></p>
       <div id="winChips" class="win-words"></div>
       <div style="display:flex;gap:8px;">
-        <button id="winLobbyBtn" class="btn" type="button" style="flex:1;">Lobby</button>
+        <button id="winLobbyBtn" class="btn" type="button" style="flex:1;">New Game</button>
         <button id="nextRoundBtn" class="btn primary" type="button" style="flex:1;">Next Round</button>
       </div>
     </div>
   </div>
 
-  <!-- STYLE & NAMES MODAL -->
-  <div id="styleModal" class="modal-backdrop hidden">
+  <!-- CURRENT SEAT EDIT MODAL -->
+  <div id="seatModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h2 style="margin:0;font-size:18px;">Player Style & Names</h2>
+      <h2 id="seatModalTitle" style="margin:0;font-size:18px;">Edit Seat</h2>
       <div class="modal-row">
-        <label for="themeSelect" style="margin:0;">Theme (You)</label>
+        <label for="seatNameInput" style="margin:0;">Name</label>
+        <input id="seatNameInput" type="text" style="max-width:190px;text-transform:none;" />
+      </div>
+      <div class="modal-row">
+        <label for="seatColorInput" style="margin:0;">Color</label>
+        <input id="seatColorInput" type="color" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="closeSeatBtn" class="btn primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER SETTINGS MODAL (THEME) -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin:0;font-size:18px;">User Settings</h2>
+      <div class="modal-row">
+        <label for="themeSelect" style="margin:0;">Color Theme</label>
         <select id="themeSelect">
           <option value="slate">Slate</option>
           <option value="paper">Paper</option>
@@ -712,20 +786,9 @@
           <option value="forest">Forest</option>
         </select>
       </div>
-      <div class="modal-row">
-        <label for="editSeatSelect" style="margin:0;">Edit Seat</label>
-        <select id="editSeatSelect"></select>
-      </div>
-      <div class="modal-row">
-        <label for="seatNameInput" style="margin:0;">Seat Name</label>
-        <input id="seatNameInput" type="text" style="max-width:190px;text-transform:none;" />
-      </div>
-      <div class="modal-row">
-        <label for="seatColorInput" style="margin:0;">Seat Color</label>
-        <input id="seatColorInput" type="color" />
-      </div>
+      <p class="modal-warning">Note: Changing your color theme overrides seat/player color styling on your screen.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button id="closeStyleBtn" class="btn primary" type="button">Done</button>
+        <button id="closeSettingsBtn" class="btn primary" type="button">Done</button>
       </div>
     </div>
   </div>
@@ -737,7 +800,7 @@
      *   the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
      * - Only increment the MAJOR version when explicitly requested by the user (e.g., v1.x -> v2.0).
      */
-    const BUILD_VERSION = "v1.4";
+    const BUILD_VERSION = "v1.6";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -971,7 +1034,7 @@
     let boardWords = [];
     let secretWords = [];
     let perPlayerEliminated = [];
-    let showOwnHighlight = true;
+    let showMarks = true;
     let createSeedSalt = 0;
 
     let colorNames = ["Red", "Blue", "Green", "Amber", "Purple", "Pink"];
@@ -1163,7 +1226,7 @@
       secretWords = seededShuffle(boardWords, fnv1a(`${seed}|DEAL`)).slice(0, totalPlayers);
       perPlayerEliminated = Array.from({ length: totalPlayers }, () => Array(gridSize).fill(false));
       activeView = "all";
-      showOwnHighlight = true;
+      showMarks = true;
 
       window.location.hash = encodeURIComponent(activeJoinCode);
       document.getElementById("gamePill").textContent = activeJoinCode;
@@ -1185,21 +1248,16 @@
       switchLobbyMode(lobbyMode);
     };
 
-    document.getElementById("toggleOwnBtn").onclick = () => {
-      showOwnHighlight = !showOwnHighlight;
-      document.getElementById("toggleOwnBtn").textContent = showOwnHighlight ? "Hide Own" : "Show Own";
-      renderGrid();
-    };
-
     function updateHeaderDisplay() {
-      const targetPlayer = activeView === "all" ? myPlayer : activeView;
-      document.getElementById("playerSwatch").style.background = getPlayerColor(targetPlayer);
-      const label = colorNames[targetPlayer - 1] || `Player ${targetPlayer}`;
       const myWord = secretWords[myPlayer - 1] || "";
-      document.getElementById("playerTitle").textContent =
-        activeView === "all"
-          ? `P${myPlayer} · ${myWord}`
-          : `${label} (P${activeView})`;
+      if (activeView === "all") {
+        document.getElementById("playerSwatch").style.background = getPlayerColor(myPlayer);
+        document.getElementById("playerTitle").textContent = `P${myPlayer}`;
+      } else {
+        const label = colorNames[activeView - 1] || `Player ${activeView}`;
+        document.getElementById("playerSwatch").style.background = getPlayerColor(activeView);
+        document.getElementById("playerTitle").textContent = `${label} · P${myPlayer}: ${myWord}`;
+      }
     }
 
     function hasAnyMarksInView() {
@@ -1256,6 +1314,19 @@
       const divider = document.createElement("div");
       divider.className = "view-divider";
       viewBar.appendChild(divider);
+
+      const hideBtn = document.createElement("button");
+      hideBtn.type = "button";
+      hideBtn.className = "clear-btn icon-only" + (showMarks ? "" : " is-hidden");
+      hideBtn.textContent = showMarks ? "👁" : "🚫";
+      hideBtn.title = showMarks ? "Hide all marks" : "Show all marks";
+      hideBtn.setAttribute("aria-label", showMarks ? "Hide all marks" : "Show all marks");
+      hideBtn.onclick = () => {
+        showMarks = !showMarks;
+        renderViewBar();
+        renderGrid();
+      };
+      viewBar.appendChild(hideBtn);
 
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
@@ -1324,7 +1395,7 @@
       const myWord = secretWords[myPlayer - 1];
       const myColor = getPlayerColor(myPlayer);
       const opponents = getOpponentIndices();
-      const narrowedMap = activeView === "all" ? getSingleRemainingByPlayer() : new Map();
+      const narrowedMap = (activeView === "all" && showMarks) ? getSingleRemainingByPlayer() : new Map();
 
       boardWords.forEach((word, idx) => {
         const card = document.createElement("div");
@@ -1336,7 +1407,7 @@
           ? opponents.length > 0 && elimOpponents.length === opponents.length
           : perPlayerEliminated[activeView - 1][idx];
 
-        if (isElimInView && !(isOwnWord && showOwnHighlight)) {
+        if (showMarks && isElimInView && !isOwnWord) {
           card.classList.add("eliminated");
         }
 
@@ -1345,7 +1416,7 @@
         span.textContent = word;
         card.appendChild(span);
 
-        if (isOwnWord && showOwnHighlight) {
+        if (isOwnWord && showMarks) {
           card.classList.add("own-word-highlighted");
           card.style.setProperty("--own-color", myColor);
         } else if (activeView === "all" && narrowedMap.has(idx)) {
@@ -1361,12 +1432,12 @@
             dot.style.background = getPlayerColor(pIdx + 1);
             card.appendChild(dot);
           });
-        } else if (activeView !== "all" && !isElimInView) {
+        } else if (activeView !== "all" && !(showMarks && isElimInView)) {
           const vc = getPlayerColor(activeView);
           card.style.borderColor = `color-mix(in srgb, ${vc} 65%, transparent)`;
         }
 
-        if (activeView === "all" && !isOwnWord) {
+        if (showMarks && activeView === "all" && !isOwnWord) {
           const bars = document.createElement("div");
           bars.className = "agg-bars";
           opponents.forEach((p) => {
@@ -1439,34 +1510,55 @@
       document.getElementById("backLobbyBtn").click();
     };
 
-    // Style modal
-    const styleModal = document.getElementById("styleModal");
-    const themeSelect = document.getElementById("themeSelect");
-    const editSeatSelect = document.getElementById("editSeatSelect");
+    // Current seat edit modal (only current seat)
+    const seatModal = document.getElementById("seatModal");
+    const seatModalTitle = document.getElementById("seatModalTitle");
     const seatNameInput = document.getElementById("seatNameInput");
     const seatColorInput = document.getElementById("seatColorInput");
 
-    function syncStyleModal() {
+    document.getElementById("editSeatBtn").onclick = () => {
+      seatModalTitle.textContent = `Edit Player ${myPlayer}`;
+      seatNameInput.value = colorNames[myPlayer - 1] || `P${myPlayer}`;
+      seatColorInput.value = getPlayerColor(myPlayer);
+      seatModal.classList.remove("hidden");
+      seatNameInput.focus();
+    };
+
+    seatNameInput.oninput = () => {
+      colorNames[myPlayer - 1] = seatNameInput.value.trim() || `P${myPlayer}`;
+      savePlayerPrefs(myPlayer, {
+        name: colorNames[myPlayer - 1],
+        color: getPlayerColor(myPlayer),
+        theme: playerThemes[myPlayer - 1]
+      });
+      updateHeaderDisplay();
+      renderViewBar();
+    };
+
+    seatColorInput.oninput = () => {
+      playerColors[myPlayer - 1] = seatColorInput.value;
+      savePlayerPrefs(myPlayer, {
+        name: colorNames[myPlayer - 1],
+        color: getPlayerColor(myPlayer),
+        theme: playerThemes[myPlayer - 1]
+      });
+      updateHeaderDisplay();
+      renderViewBar();
+      renderGrid();
+    };
+
+    document.getElementById("closeSeatBtn").onclick = () => seatModal.classList.add("hidden");
+    seatModal.addEventListener("click", (e) => {
+      if (e.target === seatModal) seatModal.classList.add("hidden");
+    });
+
+    // User settings modal (theme)
+    const settingsModal = document.getElementById("settingsModal");
+    const themeSelect = document.getElementById("themeSelect");
+
+    document.getElementById("settingsBtn").onclick = () => {
       themeSelect.value = playerThemes[myPlayer - 1] || "slate";
-      editSeatSelect.innerHTML = "";
-      for (let p = 1; p <= totalPlayers; p++) {
-        const opt = document.createElement("option");
-        opt.value = String(p);
-        opt.textContent = `Player ${p}`;
-        if (p === myPlayer) opt.selected = true;
-        editSeatSelect.appendChild(opt);
-      }
-      loadSeatEditor(myPlayer);
-    }
-
-    function loadSeatEditor(seatNum) {
-      seatNameInput.value = colorNames[seatNum - 1] || `P${seatNum}`;
-      seatColorInput.value = getPlayerColor(seatNum);
-    }
-
-    document.getElementById("styleBtn").onclick = () => {
-      syncStyleModal();
-      styleModal.classList.remove("hidden");
+      settingsModal.classList.remove("hidden");
     };
 
     themeSelect.onchange = () => {
@@ -1479,34 +1571,10 @@
       });
     };
 
-    editSeatSelect.onchange = () => loadSeatEditor(Number(editSeatSelect.value));
-
-    seatNameInput.oninput = () => {
-      const seat = Number(editSeatSelect.value);
-      colorNames[seat - 1] = seatNameInput.value.trim() || `P${seat}`;
-      savePlayerPrefs(seat, {
-        name: colorNames[seat - 1],
-        color: getPlayerColor(seat),
-        theme: playerThemes[seat - 1]
-      });
-      updateHeaderDisplay();
-      renderViewBar();
-    };
-
-    seatColorInput.oninput = () => {
-      const seat = Number(editSeatSelect.value);
-      playerColors[seat - 1] = seatColorInput.value;
-      savePlayerPrefs(seat, {
-        name: colorNames[seat - 1],
-        color: getPlayerColor(seat),
-        theme: playerThemes[seat - 1]
-      });
-      updateHeaderDisplay();
-      renderViewBar();
-      renderGrid();
-    };
-
-    document.getElementById("closeStyleBtn").onclick = () => styleModal.classList.add("hidden");
+    document.getElementById("closeSettingsBtn").onclick = () => settingsModal.classList.add("hidden");
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.add("hidden");
+    });
 
     // Init
     (function init() {
