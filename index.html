@@ -25,14 +25,15 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100dvh;
+      width: 100%;
+      height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     button, input, select {
@@ -46,21 +47,22 @@
     .app {
       width: 100%;
       max-width: 780px;
-      flex: 1;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 12px;
-      gap: 10px;
       min-width: 0;
+      overflow: hidden;
     }
 
     /* Lobby Screen */
     #lobbyScreen {
+      margin: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px 18px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      overflow-y: auto;
     }
 
     h1 {
@@ -224,52 +226,52 @@
       margin-top: 6px;
     }
 
-    /* Game Screen */
+    /* Game Screen — 100% width, single-row top bar, no horizontal or vertical scroll */
     #gameScreen {
       width: 100%;
-      max-width: 640px;
-      margin: 0 auto;
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border-radius: 14px;
-      border: 1px solid var(--surface-2);
       background: var(--bg);
       min-width: 0;
     }
 
     .top-bar {
       flex-shrink: 0;
+      width: 100%;
       background: color-mix(in srgb, var(--bg) 96%, transparent);
       border-bottom: 1px solid var(--surface-2);
-      padding: 7px 10px;
+      padding: 6px 8px;
       display: flex;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       min-width: 0;
+      overflow: hidden;
     }
 
     .player-badge {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
       flex: 1 1 auto;
       overflow: hidden;
     }
 
     .player-swatch {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
 
     .player-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       letter-spacing: 0.01em;
       color: var(--text);
@@ -277,6 +279,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
+      flex: 0 1 auto;
     }
 
     .edit-name-btn {
@@ -284,12 +287,12 @@
       border: 1px solid var(--surface-2);
       color: var(--muted);
       border-radius: 6px;
-      padding: 3px 6px;
-      font-size: 12px;
+      padding: 2px 5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      line-height: 1;
+      line-height: 1.1;
     }
 
     .edit-name-btn:hover {
@@ -300,80 +303,93 @@
     .top-right {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .code-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--surface-2);
+      border-radius: 999px;
+      padding: 1px 3px 1px 6px;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    .game-pill {
+      font-size: 9.5px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72px;
+    }
+
+    .copy-icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 11px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 999px;
+      cursor: pointer;
       flex-shrink: 0;
     }
 
+    .copy-icon-btn:hover {
+      background: var(--surface-2);
+    }
+
     .icon-btn-sm {
-      padding: 5px 8px;
+      padding: 4px 7px;
       border-radius: 7px;
       border: 1px solid var(--surface-2);
       background: var(--surface);
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       line-height: 1.1;
+      flex-shrink: 0;
     }
 
-    .game-pill {
-      font-size: 10px;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--surface-2);
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      white-space: nowrap;
-      max-width: 118px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    @media (max-width: 480px) {
-      .top-bar {
-        flex-wrap: wrap;
-        row-gap: 5px;
-      }
-
-      .player-badge {
-        flex: 1 1 60%;
-      }
-
-      .top-right {
-        flex: 0 0 auto;
-        margin-left: auto;
-      }
-
-      .game-pill {
-        max-width: 88px;
-      }
+    .icon-btn-sm.gear {
+      padding: 4px 6px;
+      font-size: 12px;
     }
 
     /* View Switcher Bar */
     .view-bar {
       flex-shrink: 0;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 5px;
-      padding: 6px 8px;
+      flex-wrap: nowrap;
+      gap: 4px;
+      padding: 5px 6px;
       background: var(--surface);
       border-bottom: 1px solid var(--surface-2);
       min-width: 0;
+      overflow: hidden;
     }
 
     .view-btn {
-      height: 30px;
+      height: 28px;
       border-radius: 999px;
       border: 2px solid transparent;
       background: var(--bg);
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -384,50 +400,49 @@
     }
 
     .view-btn.all-btn {
-      padding: 0 10px;
+      padding: 0 9px;
     }
 
     .view-btn.color-btn {
-      width: 30px;
+      width: 28px;
       padding: 0;
     }
 
     .view-btn.active {
       border-color: var(--text);
-      transform: scale(1.06);
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
     }
 
     .view-divider {
       width: 1px;
-      height: 20px;
+      height: 18px;
       background: var(--border);
       margin: 0 1px;
       flex-shrink: 0;
     }
 
     .clear-btn {
-      height: 30px;
-      padding: 0 9px;
+      height: 28px;
+      padding: 0 8px;
       border-radius: 999px;
       border: 1px solid var(--surface-2);
       background: var(--bg);
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
       flex-shrink: 0;
       white-space: nowrap;
     }
 
     .clear-btn.icon-only {
-      width: 30px;
+      width: 28px;
       padding: 0;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .clear-btn.is-hidden {
@@ -439,6 +454,7 @@
     .grid-wrap {
       flex: 1;
       min-height: 0;
+      width: 100%;
       padding: 6px;
       display: flex;
     }
@@ -448,16 +464,16 @@
       height: 100%;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
+      gap: 4px;
     }
 
     .word-card {
       position: relative;
-      min-height: 54px;
+      min-height: 0;
       background: var(--surface);
       border: 1.5px solid var(--surface-2);
       border-radius: 8px;
-      padding: 4px 3px;
+      padding: 3px 2px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -473,9 +489,9 @@
     }
 
     .card-text {
-      font-size: clamp(0.64rem, 2.1vw, 0.9rem);
+      font-size: clamp(0.6rem, 2.1vw, 0.88rem);
       font-weight: 700;
-      line-height: 1.1;
+      line-height: 1.08;
       color: var(--text);
       word-break: break-word;
     }
@@ -533,17 +549,22 @@
 
     .check-wrap {
       flex-shrink: 0;
-      padding: 4px 8px 8px;
+      width: 100%;
+      padding: 2px 8px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
+    }
+
+    .check-wrap:has(#checkWinBtn.hidden):has(.check-feedback:empty) {
+      display: none;
     }
 
     #checkWinBtn {
       width: 100%;
       max-width: 420px;
-      padding: 9px 14px;
+      padding: 8px 14px;
       border: none;
       border-radius: 10px;
       background: var(--success);
@@ -558,7 +579,10 @@
       font-weight: 700;
       color: #fca5a5;
       text-align: center;
-      min-height: 14px;
+    }
+
+    .check-feedback:empty {
+      display: none;
     }
 
     /* Modals */
@@ -652,10 +676,10 @@
       - Always keep this footer text and BUILD_VERSION in sync.
     */
     .build-footer {
-      margin-top: 8px;
-      padding-bottom: 6px;
+      flex-shrink: 0;
+      padding: 2px 0 4px;
       text-align: center;
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       letter-spacing: 0.04em;
       color: var(--muted);
       opacity: 0.35;
@@ -706,7 +730,7 @@
 
       <div id="seatSection" class="hidden" style="margin-top:12px;">
         <label>I am Player #</label>
-        <div id="seatPills" class="pill-row"></div>
+        <div id="playerPills" class="pill-row"></div>
         <button id="enterGameBtn" class="btn primary" type="button" style="width:100%;">Enter Game</button>
       </div>
     </section>
@@ -717,13 +741,15 @@
         <div class="player-badge">
           <span class="player-swatch" id="playerSwatch"></span>
           <div class="player-title" id="playerTitle">Player 1</div>
-          <button class="edit-name-btn" id="editSeatBtn" type="button" title="Edit current seat" aria-label="Edit current seat">✎</button>
+          <button class="edit-name-btn" id="editPlayerBtn" type="button" title="Edit player" aria-label="Edit player">✎</button>
         </div>
         <div class="top-right">
-          <div class="game-pill" id="gamePill">—</div>
-          <button class="icon-btn-sm" id="shareGameLinkBtn" type="button">Link</button>
-          <button class="icon-btn-sm" id="settingsBtn" type="button" title="Theme settings" aria-label="Theme settings">⚙</button>
+          <div class="code-group">
+            <span class="game-pill" id="gamePill">—</span>
+            <button class="copy-icon-btn" id="shareGameLinkBtn" type="button" title="Copy game link" aria-label="Copy game link">📋</button>
+          </div>
           <button class="icon-btn-sm" id="backLobbyBtn" type="button">New Game</button>
+          <button class="icon-btn-sm gear" id="settingsBtn" type="button" title="Theme settings" aria-label="Theme settings">⚙</button>
         </div>
       </div>
 
@@ -738,7 +764,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.6</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.8</footer>
     </section>
   </div>
 
@@ -755,20 +781,20 @@
     </div>
   </div>
 
-  <!-- CURRENT SEAT EDIT MODAL -->
-  <div id="seatModal" class="modal-backdrop hidden">
+  <!-- PLAYER EDIT MODAL -->
+  <div id="playerModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h2 id="seatModalTitle" style="margin:0;font-size:18px;">Edit Seat</h2>
+      <h2 id="playerModalTitle" style="margin:0;font-size:18px;">Edit Player</h2>
       <div class="modal-row">
-        <label for="seatNameInput" style="margin:0;">Name</label>
-        <input id="seatNameInput" type="text" style="max-width:190px;text-transform:none;" />
+        <label for="playerNameInput" style="margin:0;">Name</label>
+        <input id="playerNameInput" type="text" style="max-width:190px;text-transform:none;" />
       </div>
       <div class="modal-row">
-        <label for="seatColorInput" style="margin:0;">Color</label>
-        <input id="seatColorInput" type="color" />
+        <label for="playerColorInput" style="margin:0;">Color</label>
+        <input id="playerColorInput" type="color" />
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button id="closeSeatBtn" class="btn primary" type="button">Done</button>
+        <button id="closePlayerBtn" class="btn primary" type="button">Done</button>
       </div>
     </div>
   </div>
@@ -786,7 +812,7 @@
           <option value="forest">Forest</option>
         </select>
       </div>
-      <p class="modal-warning">Note: Changing your color theme overrides seat/player color styling on your screen.</p>
+      <p class="modal-warning">Note: Changing your color theme overrides player color styling on your screen.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button id="closeSettingsBtn" class="btn primary" type="button">Done</button>
       </div>
@@ -800,13 +826,14 @@
      *   the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
      * - Only increment the MAJOR version when explicitly requested by the user (e.g., v1.x -> v2.0).
      */
-    const BUILD_VERSION = "v1.6";
+    const BUILD_VERSION = "v1.8";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
 
     const GRID_SIZES = [20, 25, 30];
     const DEFAULT_PLAYER_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7", "#ec4899"];
+    const DEFAULT_PLAYER_NAMES = ["Red", "Blue", "Green", "Amber", "Purple", "Pink"];
     const CACHE_PREFIX = "wordwho:v1:";
     const LOBBY_PREFS_KEY = `${CACHE_PREFIX}lastLobby`;
 
@@ -1002,13 +1029,13 @@
       return encodeJoinCode(nextWord, decoded.totalPlayers, decoded.gridSize, decoded.dayOfYear);
     }
 
-    function savePlayerPrefs(seatNum, prefs) {
-      try { localStorage.setItem(`${CACHE_PREFIX}seat:${seatNum}`, JSON.stringify(prefs)); } catch {}
+    function savePlayerPrefs(playerNum, prefs) {
+      try { localStorage.setItem(`${CACHE_PREFIX}player:${playerNum}`, JSON.stringify(prefs)); } catch {}
     }
 
-    function loadPlayerPrefs(seatNum) {
+    function loadPlayerPrefs(playerNum) {
       try {
-        const raw = localStorage.getItem(`${CACHE_PREFIX}seat:${seatNum}`);
+        const raw = localStorage.getItem(`${CACHE_PREFIX}player:${playerNum}`);
         return raw ? JSON.parse(raw) : null;
       } catch { return null; }
     }
@@ -1029,32 +1056,38 @@
     let totalPlayers = 4;
     let gridSize = 25;
     let myPlayer = 1;
-    let activeView = "all"; // "all" or opponent seat 1..totalPlayers (excluding myPlayer)
+    let activeView = "all"; // "all" or opponent player 1..totalPlayers (excluding myPlayer)
     let activeJoinCode = "";
     let boardWords = [];
     let secretWords = [];
     let perPlayerEliminated = [];
-    let showMarks = true;
+    let showAllMarks = true;
+    let showViewSecretWord = true;
     let createSeedSalt = 0;
 
-    let colorNames = ["Red", "Blue", "Green", "Amber", "Purple", "Pink"];
+    let playerNames = DEFAULT_PLAYER_NAMES.slice();
     let playerColors = DEFAULT_PLAYER_COLORS.slice();
     let playerThemes = ["slate", "slate", "slate", "slate", "slate", "slate"];
 
-    function hydrateSeatPrefs(seatNum) {
-      const cached = loadPlayerPrefs(seatNum);
+    function hydratePlayerPrefs(playerNum) {
+      const cached = loadPlayerPrefs(playerNum);
       if (!cached) return;
-      if (cached.name) colorNames[seatNum - 1] = cached.name;
-      if (cached.color) playerColors[seatNum - 1] = cached.color;
-      if (cached.theme && THEMES[cached.theme]) playerThemes[seatNum - 1] = cached.theme;
+      if (cached.name) playerNames[playerNum - 1] = cached.name;
+      if (cached.color) playerColors[playerNum - 1] = cached.color;
+      if (cached.theme && THEMES[cached.theme]) playerThemes[playerNum - 1] = cached.theme;
     }
 
-    function getPlayerColor(seatNum) {
-      return playerColors[seatNum - 1] || DEFAULT_PLAYER_COLORS[seatNum - 1];
+    function getPlayerName(playerNum) {
+      const raw = (playerNames[playerNum - 1] || "").trim();
+      return raw || DEFAULT_PLAYER_NAMES[playerNum - 1] || `Player ${playerNum}`;
     }
 
-    function applyPlayerTheme(seatNum = myPlayer) {
-      const theme = THEMES[playerThemes[seatNum - 1]] || THEMES.slate;
+    function getPlayerColor(playerNum) {
+      return playerColors[playerNum - 1] || DEFAULT_PLAYER_COLORS[playerNum - 1];
+    }
+
+    function applyPlayerTheme(playerNum = myPlayer) {
+      const theme = THEMES[playerThemes[playerNum - 1]] || THEMES.slate;
       const root = document.documentElement;
       Object.entries(theme).forEach(([k, v]) => root.style.setProperty(k, v));
     }
@@ -1089,7 +1122,7 @@
     const joinCodeInput = document.getElementById("joinCodeInput");
     const joinError = document.getElementById("joinError");
     const seatSection = document.getElementById("seatSection");
-    const seatPills = document.getElementById("seatPills");
+    const playerPills = document.getElementById("playerPills");
 
     function generateCreatedLobbyCode() {
       const now = new Date();
@@ -1101,7 +1134,7 @@
       document.getElementById("createdCodeValue").textContent = activeJoinCode;
       window.location.hash = encodeURIComponent(activeJoinCode);
       if (myPlayer > totalPlayers) myPlayer = 1;
-      renderSeatPills(totalPlayers);
+      renderPlayerPills(totalPlayers);
     }
 
     function renderLobbyPills() {
@@ -1136,21 +1169,21 @@
       });
     }
 
-    function renderSeatPills(count) {
-      seatPills.innerHTML = "";
+    function renderPlayerPills(count) {
+      playerPills.innerHTML = "";
       for (let p = 1; p <= count; p++) {
-        hydrateSeatPrefs(p);
+        hydratePlayerPrefs(p);
         const b = document.createElement("button");
         b.type = "button";
         b.className = `pill-btn ${p === myPlayer ? "active" : ""}`;
-        b.innerHTML = `<span class="swatch" style="background:${getPlayerColor(p)}"></span><span>P${p} (${colorNames[p - 1]})</span>`;
+        b.innerHTML = `<span class="swatch" style="background:${getPlayerColor(p)}"></span><span>P${p} (${getPlayerName(p)})</span>`;
         b.onclick = () => {
           myPlayer = p;
-          hydrateSeatPrefs(myPlayer);
+          hydratePlayerPrefs(myPlayer);
           applyPlayerTheme(myPlayer);
-          renderSeatPills(count);
+          renderPlayerPills(count);
         };
-        seatPills.appendChild(b);
+        playerPills.appendChild(b);
       }
       seatSection.classList.remove("hidden");
     }
@@ -1174,7 +1207,7 @@
           totalPlayers = decoded.totalPlayers;
           gridSize = decoded.gridSize;
           if (myPlayer > totalPlayers) myPlayer = 1;
-          renderSeatPills(totalPlayers);
+          renderPlayerPills(totalPlayers);
         } else {
           seatSection.classList.add("hidden");
         }
@@ -1197,18 +1230,27 @@
       totalPlayers = decoded.totalPlayers;
       gridSize = decoded.gridSize;
       if (myPlayer > totalPlayers) myPlayer = 1;
-      renderSeatPills(totalPlayers);
+      renderPlayerPills(totalPlayers);
     });
 
     async function copyText(text, btn, label) {
       try { await navigator.clipboard.writeText(text); } catch { window.prompt("Copy:", text); }
-      btn.textContent = "Copied!";
+      btn.textContent = "✓";
       setTimeout(() => { btn.textContent = label; }, 1400);
     }
 
-    document.getElementById("copyCodeBtn").onclick = (e) => copyText(activeJoinCode, e.target, "Copy Code");
-    document.getElementById("copyLinkBtn").onclick = (e) => copyText(buildJoinUrl(activeJoinCode), e.target, "Copy Link");
-    document.getElementById("shareGameLinkBtn").onclick = (e) => copyText(buildJoinUrl(activeJoinCode), e.target, "Link");
+    document.getElementById("copyCodeBtn").onclick = async (e) => {
+      try { await navigator.clipboard.writeText(activeJoinCode); } catch { window.prompt("Copy:", activeJoinCode); }
+      e.target.textContent = "Copied!";
+      setTimeout(() => { e.target.textContent = "Copy Code"; }, 1400);
+    };
+    document.getElementById("copyLinkBtn").onclick = async (e) => {
+      const link = buildJoinUrl(activeJoinCode);
+      try { await navigator.clipboard.writeText(link); } catch { window.prompt("Copy:", link); }
+      e.target.textContent = "Copied!";
+      setTimeout(() => { e.target.textContent = "Copy Link"; }, 1400);
+    };
+    document.getElementById("shareGameLinkBtn").onclick = (e) => copyText(buildJoinUrl(activeJoinCode), e.target, "📋");
 
     function startGameFromCode(code) {
       const decoded = decodeJoinCode(code);
@@ -1218,7 +1260,7 @@
       gridSize = decoded.gridSize;
       if (myPlayer > totalPlayers) myPlayer = 1;
 
-      for (let p = 1; p <= totalPlayers; p++) hydrateSeatPrefs(p);
+      for (let p = 1; p <= totalPlayers; p++) hydratePlayerPrefs(p);
       applyPlayerTheme(myPlayer);
 
       const seed = getGameSeed(decoded);
@@ -1226,7 +1268,8 @@
       secretWords = seededShuffle(boardWords, fnv1a(`${seed}|DEAL`)).slice(0, totalPlayers);
       perPlayerEliminated = Array.from({ length: totalPlayers }, () => Array(gridSize).fill(false));
       activeView = "all";
-      showMarks = true;
+      showAllMarks = true;
+      showViewSecretWord = true;
 
       window.location.hash = encodeURIComponent(activeJoinCode);
       document.getElementById("gamePill").textContent = activeJoinCode;
@@ -1248,16 +1291,19 @@
       switchLobbyMode(lobbyMode);
     };
 
+    function getCurrentViewPlayerNum() {
+      return activeView === "all" ? myPlayer : activeView;
+    }
+
     function updateHeaderDisplay() {
-      const myWord = secretWords[myPlayer - 1] || "";
-      if (activeView === "all") {
-        document.getElementById("playerSwatch").style.background = getPlayerColor(myPlayer);
-        document.getElementById("playerTitle").textContent = `P${myPlayer}`;
-      } else {
-        const label = colorNames[activeView - 1] || `Player ${activeView}`;
-        document.getElementById("playerSwatch").style.background = getPlayerColor(activeView);
-        document.getElementById("playerTitle").textContent = `${label} · P${myPlayer}: ${myWord}`;
-      }
+      const viewPlayer = getCurrentViewPlayerNum();
+      const color = getPlayerColor(viewPlayer);
+      const name = getPlayerName(viewPlayer);
+      const swatch = document.getElementById("playerSwatch");
+      const title = document.getElementById("playerTitle");
+      swatch.style.background = color;
+      title.style.color = color;
+      title.textContent = activeView === "all" ? `All · ${name}` : name;
     }
 
     function hasAnyMarksInView() {
@@ -1300,8 +1346,8 @@
         pBtn.type = "button";
         pBtn.className = "view-btn color-btn" + (activeView === p ? " active" : "");
         pBtn.style.background = getPlayerColor(p);
-        pBtn.setAttribute("aria-label", `${colorNames[p - 1]} view`);
-        pBtn.title = `${colorNames[p - 1]} (P${p})`;
+        pBtn.setAttribute("aria-label", `${getPlayerName(p)} view`);
+        pBtn.title = `${getPlayerName(p)} (P${p})`;
         pBtn.onclick = () => {
           activeView = p;
           updateHeaderDisplay();
@@ -1315,14 +1361,19 @@
       divider.className = "view-divider";
       viewBar.appendChild(divider);
 
+      const isAll = activeView === "all";
+      const isShown = isAll ? showAllMarks : showViewSecretWord;
       const hideBtn = document.createElement("button");
       hideBtn.type = "button";
-      hideBtn.className = "clear-btn icon-only" + (showMarks ? "" : " is-hidden");
-      hideBtn.textContent = showMarks ? "👁" : "🚫";
-      hideBtn.title = showMarks ? "Hide all marks" : "Show all marks";
-      hideBtn.setAttribute("aria-label", showMarks ? "Hide all marks" : "Show all marks");
+      hideBtn.className = "clear-btn icon-only" + (isShown ? "" : " is-hidden");
+      hideBtn.textContent = isShown ? "👁" : "🚫";
+      hideBtn.title = isAll
+        ? (showAllMarks ? "Hide all markings" : "Show all markings")
+        : (showViewSecretWord ? "Hide player's secret word" : "Show player's secret word");
+      hideBtn.setAttribute("aria-label", hideBtn.title);
       hideBtn.onclick = () => {
-        showMarks = !showMarks;
+        if (isAll) showAllMarks = !showAllMarks;
+        else showViewSecretWord = !showViewSecretWord;
         renderViewBar();
         renderGrid();
       };
@@ -1332,7 +1383,7 @@
       toggleBtn.type = "button";
       toggleBtn.className = "clear-btn";
       const hasMarks = hasAnyMarksInView();
-      toggleBtn.innerHTML = `<span>${hasMarks ? "🗑" : "✓"}</span><span>${hasMarks ? "Clear marks" : "Mark all"}</span>`;
+      toggleBtn.innerHTML = `<span>${hasMarks ? "🗑" : "✓"}</span><span>${hasMarks ? "Clear" : "Mark all"}</span>`;
       toggleBtn.onclick = () => {
         const nextElim = !hasMarks;
         const myWord = secretWords[myPlayer - 1];
@@ -1392,22 +1443,27 @@
       grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
       grid.innerHTML = "";
 
+      const isAll = activeView === "all";
       const myWord = secretWords[myPlayer - 1];
-      const myColor = getPlayerColor(myPlayer);
+      const viewSecretWord = isAll ? myWord : secretWords[activeView - 1];
+      const highlightSecret = isAll ? showAllMarks : showViewSecretWord;
+      const highlightColor = getPlayerColor(isAll ? myPlayer : activeView);
       const opponents = getOpponentIndices();
-      const narrowedMap = (activeView === "all" && showMarks) ? getSingleRemainingByPlayer() : new Map();
+      const narrowedMap = (isAll && showAllMarks) ? getSingleRemainingByPlayer() : new Map();
 
       boardWords.forEach((word, idx) => {
         const card = document.createElement("div");
         card.className = "word-card";
 
-        const isOwnWord = word === myWord;
+        const isProtectedWord = word === myWord;
+        const isViewSecret = word === viewSecretWord;
         const elimOpponents = opponents.filter((p) => perPlayerEliminated[p][idx]);
-        const isElimInView = activeView === "all"
+        const isElimInView = isAll
           ? opponents.length > 0 && elimOpponents.length === opponents.length
           : perPlayerEliminated[activeView - 1][idx];
 
-        if (showMarks && isElimInView && !isOwnWord) {
+        const showElim = isAll ? showAllMarks : true;
+        if (showElim && isElimInView && !(isViewSecret && highlightSecret)) {
           card.classList.add("eliminated");
         }
 
@@ -1416,10 +1472,10 @@
         span.textContent = word;
         card.appendChild(span);
 
-        if (isOwnWord && showMarks) {
+        if (isViewSecret && highlightSecret) {
           card.classList.add("own-word-highlighted");
-          card.style.setProperty("--own-color", myColor);
-        } else if (activeView === "all" && narrowedMap.has(idx)) {
+          card.style.setProperty("--own-color", highlightColor);
+        } else if (isAll && narrowedMap.has(idx)) {
           const pList = narrowedMap.get(idx);
           const leadColor = getPlayerColor(pList[0] + 1);
           card.classList.add("narrowed-match");
@@ -1432,12 +1488,12 @@
             dot.style.background = getPlayerColor(pIdx + 1);
             card.appendChild(dot);
           });
-        } else if (activeView !== "all" && !(showMarks && isElimInView)) {
+        } else if (!isAll && !(showElim && isElimInView)) {
           const vc = getPlayerColor(activeView);
           card.style.borderColor = `color-mix(in srgb, ${vc} 65%, transparent)`;
         }
 
-        if (showMarks && activeView === "all" && !isOwnWord) {
+        if (showAllMarks && isAll && !isProtectedWord) {
           const bars = document.createElement("div");
           bars.className = "agg-bars";
           opponents.forEach((p) => {
@@ -1452,8 +1508,8 @@
         }
 
         card.onclick = () => {
-          if (isOwnWord) return;
-          if (activeView === "all") {
+          if (isProtectedWord) return;
+          if (isAll) {
             const nextState = !isElimInView;
             for (const p of opponents) perPlayerEliminated[p][idx] = nextState;
           } else if (activeView !== myPlayer) {
@@ -1471,26 +1527,26 @@
 
     document.getElementById("checkWinBtn").onclick = () => {
       const myWord = secretWords[myPlayer - 1];
-      const guessedBySeat = [];
+      const guessedByPlayer = [];
       for (let p = 0; p < totalPlayers; p++) {
         if (p === myPlayer - 1) {
-          guessedBySeat.push([myWord]);
+          guessedByPlayer.push([myWord]);
         } else {
-          guessedBySeat.push(boardWords.filter((w, i) => w !== myWord && !perPlayerEliminated[p][i]));
+          guessedByPlayer.push(boardWords.filter((w, i) => w !== myWord && !perPlayerEliminated[p][i]));
         }
       }
-      const allSingle = guessedBySeat.every((r) => r.length === 1);
-      const uniqueWords = new Set(guessedBySeat.map((r) => r[0]));
+      const allSingle = guessedByPlayer.every((r) => r.length === 1);
+      const uniqueWords = new Set(guessedByPlayer.map((r) => r[0]));
       if (allSingle && uniqueWords.size === totalPlayers) {
         document.getElementById("winSummary").textContent =
           "You narrowed it down to every player's secret word.";
         const chips = document.getElementById("winChips");
         chips.innerHTML = "";
-        guessedBySeat.forEach((r, i) => {
+        guessedByPlayer.forEach((r, i) => {
           const chip = document.createElement("span");
           chip.className = "win-chip";
           chip.style.borderColor = getPlayerColor(i + 1);
-          chip.textContent = `${colorNames[i]}: ${r[0]}`;
+          chip.textContent = `${getPlayerName(i + 1)}: ${r[0]}`;
           chips.appendChild(chip);
         });
         document.getElementById("winModal").classList.remove("hidden");
@@ -1510,46 +1566,51 @@
       document.getElementById("backLobbyBtn").click();
     };
 
-    // Current seat edit modal (only current seat)
-    const seatModal = document.getElementById("seatModal");
-    const seatModalTitle = document.getElementById("seatModalTitle");
-    const seatNameInput = document.getElementById("seatNameInput");
-    const seatColorInput = document.getElementById("seatColorInput");
+    // Player edit modal (edits current view's player)
+    const playerModal = document.getElementById("playerModal");
+    const playerModalTitle = document.getElementById("playerModalTitle");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const playerColorInput = document.getElementById("playerColorInput");
+    let editingPlayerNum = 1;
 
-    document.getElementById("editSeatBtn").onclick = () => {
-      seatModalTitle.textContent = `Edit Player ${myPlayer}`;
-      seatNameInput.value = colorNames[myPlayer - 1] || `P${myPlayer}`;
-      seatColorInput.value = getPlayerColor(myPlayer);
-      seatModal.classList.remove("hidden");
-      seatNameInput.focus();
+    document.getElementById("editPlayerBtn").onclick = () => {
+      editingPlayerNum = getCurrentViewPlayerNum();
+      playerModalTitle.textContent = `Edit Player ${editingPlayerNum}`;
+      playerNameInput.value = getPlayerName(editingPlayerNum);
+      playerColorInput.value = getPlayerColor(editingPlayerNum);
+      playerModal.classList.remove("hidden");
+      playerNameInput.focus();
     };
 
-    seatNameInput.oninput = () => {
-      colorNames[myPlayer - 1] = seatNameInput.value.trim() || `P${myPlayer}`;
-      savePlayerPrefs(myPlayer, {
-        name: colorNames[myPlayer - 1],
-        color: getPlayerColor(myPlayer),
-        theme: playerThemes[myPlayer - 1]
+    playerNameInput.oninput = () => {
+      const trimmed = playerNameInput.value.trim();
+      playerNames[editingPlayerNum - 1] = trimmed || DEFAULT_PLAYER_NAMES[editingPlayerNum - 1];
+      savePlayerPrefs(editingPlayerNum, {
+        name: playerNames[editingPlayerNum - 1],
+        color: getPlayerColor(editingPlayerNum),
+        theme: playerThemes[editingPlayerNum - 1]
       });
       updateHeaderDisplay();
       renderViewBar();
+      if (!lobbyScreen.classList.contains("hidden")) renderPlayerPills(totalPlayers);
     };
 
-    seatColorInput.oninput = () => {
-      playerColors[myPlayer - 1] = seatColorInput.value;
-      savePlayerPrefs(myPlayer, {
-        name: colorNames[myPlayer - 1],
-        color: getPlayerColor(myPlayer),
-        theme: playerThemes[myPlayer - 1]
+    playerColorInput.oninput = () => {
+      playerColors[editingPlayerNum - 1] = playerColorInput.value;
+      savePlayerPrefs(editingPlayerNum, {
+        name: playerNames[editingPlayerNum - 1],
+        color: getPlayerColor(editingPlayerNum),
+        theme: playerThemes[editingPlayerNum - 1]
       });
       updateHeaderDisplay();
       renderViewBar();
       renderGrid();
+      if (!lobbyScreen.classList.contains("hidden")) renderPlayerPills(totalPlayers);
     };
 
-    document.getElementById("closeSeatBtn").onclick = () => seatModal.classList.add("hidden");
-    seatModal.addEventListener("click", (e) => {
-      if (e.target === seatModal) seatModal.classList.add("hidden");
+    document.getElementById("closePlayerBtn").onclick = () => playerModal.classList.add("hidden");
+    playerModal.addEventListener("click", (e) => {
+      if (e.target === playerModal) playerModal.classList.add("hidden");
     });
 
     // User settings modal (theme)
@@ -1565,7 +1626,7 @@
       playerThemes[myPlayer - 1] = themeSelect.value;
       applyPlayerTheme(myPlayer);
       savePlayerPrefs(myPlayer, {
-        name: colorNames[myPlayer - 1],
+        name: getPlayerName(myPlayer),
         color: getPlayerColor(myPlayer),
         theme: playerThemes[myPlayer - 1]
       });
@@ -1583,7 +1644,7 @@
         if (savedLobby.totalPlayers) totalPlayers = savedLobby.totalPlayers;
         if (savedLobby.gridSize) gridSize = savedLobby.gridSize;
       }
-      hydrateSeatPrefs(myPlayer);
+      hydratePlayerPrefs(myPlayer);
       applyPlayerTheme(myPlayer);
       renderLobbyPills();
 
@@ -1595,7 +1656,7 @@
         gridSize = decoded.gridSize;
         joinCodeInput.value = urlCode;
         switchLobbyMode("join");
-        renderSeatPills(totalPlayers);
+        renderPlayerPills(totalPlayers);
       } else {
         switchLobbyMode("join");
       }
