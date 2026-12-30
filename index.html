@@ -230,13 +230,19 @@
 
     .top-right {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
       flex-shrink: 0;
     }
 
+    .top-actions {
+      display: flex;
+      gap: 5px;
+    }
+
     .icon-btn {
-      padding: 5px 9px;
+      padding: 4px 8px;
       border-radius: 7px;
       border: 1px solid var(--surface-2);
       background: var(--surface);
@@ -252,7 +258,7 @@
       background: var(--surface);
       border: 1px solid var(--surface-2);
       border-radius: 999px;
-      padding: 2px 8px;
+      padding: 1px 7px;
       font-weight: 700;
       letter-spacing: 0.04em;
     }
@@ -358,7 +364,7 @@
       transition: transform 0.06s ease, opacity 0.12s ease;
     }
 
-    .word-card:active:not(.own-word) {
+    .word-card:active:not(.own-word-locked) {
       transform: scale(0.96);
     }
 
@@ -370,7 +376,7 @@
       word-break: break-word;
     }
 
-    .word-card.own-word {
+    .word-card.own-word-highlighted {
       cursor: default;
       box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
     }
@@ -643,8 +649,11 @@
         <button class="edit-name-btn" id="edit-name-btn" type="button">Rename</button>
       </div>
       <div class="top-right">
+        <div class="top-actions">
+          <button class="icon-btn" id="toggle-highlight-btn" type="button">Hide</button>
+          <button class="icon-btn" id="new-game-btn" type="button">New Game</button>
+        </div>
         <div class="game-pill" id="game-pill">Game: —</div>
-        <button class="icon-btn" id="new-game-btn" type="button">New Game</button>
       </div>
     </div>
 
@@ -820,6 +829,7 @@
     let boardWords = [];
     let assignedWords = [];
     let secretWord = "";
+    let highlightHidden = false;
     let activeView = "all"; // "all" (aggregate) or player number 1..6
     let perPlayerEliminated = [];
     let editingPlayerNum = null;
@@ -833,6 +843,7 @@
     const playerSwatch = document.getElementById("player-swatch");
     const playerTitle = document.getElementById("player-title");
     const editNameBtn = document.getElementById("edit-name-btn");
+    const toggleHighlightBtn = document.getElementById("toggle-highlight-btn");
     const newGameBtn = document.getElementById("new-game-btn");
     const gamePill = document.getElementById("game-pill");
     const viewBar = document.getElementById("view-bar");
@@ -902,8 +913,8 @@
     }
 
     editNameBtn.addEventListener("click", () => {
-      const target = activeView === "all" ? myPlayer : activeView;
-      openNameModal(target);
+      if (activeView === "all") return;
+      openNameModal(activeView);
     });
 
     cancelNameBtn.addEventListener("click", closeNameModal);
@@ -1001,14 +1012,17 @@
 
       boardWords.forEach((word, idx) => {
         const isOwnWord = word === secretWord;
-        const elim = !isOwnWord && isEliminatedInView(idx);
+        const showOwnHighlight = isOwnWord && !highlightHidden;
+        const isLockedOwnWord = showOwnHighlight;
+        const elim = !isLockedOwnWord && isEliminatedInView(idx);
+
         const card = document.createElement("div");
         card.className =
           "word-card" +
-          (isOwnWord ? " own-word" : "") +
+          (showOwnHighlight ? " own-word-highlighted own-word-locked" : "") +
           (elim ? " eliminated" : "");
 
-        if (isOwnWord) {
+        if (showOwnHighlight) {
           card.style.background = myColor;
           card.style.borderColor = "#ffffff";
         } else if (viewColor && !elim) {
@@ -1018,13 +1032,13 @@
         const text = document.createElement("div");
         text.className = "card-text";
         text.textContent = word;
-        if (isOwnWord) {
+        if (showOwnHighlight) {
           text.style.color = "#0f172a";
           text.style.fontWeight = "900";
         }
         card.appendChild(text);
 
-        if (activeView === "all" && !isOwnWord) {
+        if (activeView === "all" && !showOwnHighlight) {
           const bars = document.createElement("div");
           bars.className = "agg-bars";
           for (let p = 0; p < playerCount; p++) {
@@ -1038,7 +1052,7 @@
           card.appendChild(bars);
         }
 
-        if (!isOwnWord) {
+        if (!isLockedOwnWord) {
           card.addEventListener("click", () => {
             if (activeView === "all") {
               const allElim = isEliminatedInView(idx);
@@ -1060,10 +1074,16 @@
     }
 
     function updateHeaderDisplay() {
-      const targetPlayer = activeView === "all" ? myPlayer : activeView;
-      playerSwatch.style.background = PLAYER_COLORS[targetPlayer - 1];
-      const label = getColorLabel(targetPlayer);
-      playerTitle.textContent = activeView === "all" ? ("All (" + label + ")") : label;
+      toggleHighlightBtn.textContent = highlightHidden ? "Show" : "Hide";
+      if (activeView === "all") {
+        playerSwatch.style.background = PLAYER_COLORS[myPlayer - 1];
+        playerTitle.textContent = "All";
+        editNameBtn.classList.add("hidden");
+      } else {
+        playerSwatch.style.background = PLAYER_COLORS[activeView - 1];
+        playerTitle.textContent = getColorLabel(activeView);
+        editNameBtn.classList.remove("hidden");
+      }
     }
 
     function startGame() {
@@ -1086,6 +1106,7 @@
         new Array(boardWords.length).fill(false)
       );
       activeView = "all";
+      highlightHidden = false;
       checkFeedback.textContent = "";
 
       gamePill.textContent = "Game: " + gameWord;
@@ -1133,6 +1154,12 @@
     startBtn.addEventListener("click", startGame);
     gameInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") startGame();
+    });
+
+    toggleHighlightBtn.addEventListener("click", () => {
+      highlightHidden = !highlightHidden;
+      updateHeaderDisplay();
+      renderGrid();
     });
 
     newGameBtn.addEventListener("click", () => {
