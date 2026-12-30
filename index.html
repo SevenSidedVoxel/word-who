@@ -136,7 +136,7 @@
     }
 
     .btn {
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -147,7 +147,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .btn.primary {
@@ -205,28 +205,36 @@
       margin-top: 6px;
     }
 
-    .top-bar {
+    .game-header {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 4px;
+    }
+
+    .header-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .secret-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
+      gap: 7px;
+      padding: 6px 11px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
 
     .swatch {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 999px;
       display: inline-block;
       border: 1px solid rgba(255,255,255,0.45);
@@ -234,10 +242,10 @@
 
     .view-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .view-tabs {
@@ -329,10 +337,10 @@
 
     .bottom-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .modal-backdrop {
@@ -382,8 +390,8 @@
       - Always keep this footer text and BUILD_VERSION in sync.
     */
     .build-footer {
-      margin-top: 16px;
-      padding-bottom: 8px;
+      margin-top: 12px;
+      padding-bottom: 6px;
       text-align: center;
       font-size: 0.7rem;
       letter-spacing: 0.04em;
@@ -442,20 +450,19 @@
     </section>
 
     <!-- GAME SCREEN -->
-    <section id="gameScreen" class="hidden" style="display:flex;flex-direction:column;gap:12px;flex:1;">
-      <div class="top-bar">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+    <section id="gameScreen" class="hidden" style="display:flex;flex-direction:column;gap:10px;flex:1;">
+      <header class="game-header">
+        <div class="header-group">
           <button id="backLobbyBtn" class="btn" type="button">Lobby</button>
-          <span id="activeCodeBadge" class="secret-pill" style="font-family:ui-monospace,monospace;"></span>
-          <button id="shareGameLinkBtn" class="btn" type="button">Share Link</button>
+          <div id="secretWordPill" class="secret-pill"></div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-          <div id="secretWordPill" class="secret-pill"></div>
+        <div class="header-group">
+          <button id="shareGameLinkBtn" class="btn" type="button">Link</button>
           <button id="toggleOwnBtn" class="btn" type="button">Hide Own</button>
-          <button id="styleBtn" class="btn" type="button">Style / Names</button>
+          <button id="styleBtn" class="btn" type="button">Style</button>
         </div>
-      </div>
+      </header>
 
       <div class="view-bar">
         <div id="viewTabs" class="view-tabs"></div>
@@ -465,11 +472,11 @@
       <div id="wordGrid" class="grid"></div>
 
       <div class="bottom-bar">
-        <div id="checkFeedback" style="font-size:0.9rem;color:var(--muted);"></div>
+        <div id="checkFeedback" style="font-size:0.88rem;color:var(--muted);"></div>
         <button id="checkWinBtn" class="btn primary" type="button">Check Match</button>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.1</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.3</footer>
     </section>
   </div>
 
@@ -523,7 +530,7 @@
      *   the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
      * - Only increment the MAJOR version when explicitly requested by the user (e.g., v1.x -> v2.0).
      */
-    const BUILD_VERSION = "v1.1";
+    const BUILD_VERSION = "v1.3";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -752,7 +759,7 @@
     let totalPlayers = 4;
     let gridSize = 25;
     let myPlayer = 1;
-    let activeView = "all";
+    let activeView = "all"; // "all" or opponent seat number (1..totalPlayers, excluding myPlayer)
     let activeJoinCode = "";
     let boardWords = [];
     let secretWords = [];
@@ -792,6 +799,14 @@
       const raw = window.location.hash.replace(/^#/, "");
       if (!raw) return "";
       try { return decodeURIComponent(raw).trim().toUpperCase(); } catch { return raw.trim().toUpperCase(); }
+    }
+
+    function getOpponentIndices() {
+      const list = [];
+      for (let p = 0; p < totalPlayers; p++) {
+        if (p !== myPlayer - 1) list.push(p);
+      }
+      return list;
     }
 
     // Lobby UI
@@ -923,7 +938,7 @@
 
     document.getElementById("copyCodeBtn").onclick = (e) => copyText(activeJoinCode, e.target, "Copy Code");
     document.getElementById("copyLinkBtn").onclick = (e) => copyText(buildJoinUrl(activeJoinCode), e.target, "Copy Link");
-    document.getElementById("shareGameLinkBtn").onclick = (e) => copyText(buildJoinUrl(activeJoinCode), e.target, "Share Link");
+    document.getElementById("shareGameLinkBtn").onclick = (e) => copyText(buildJoinUrl(activeJoinCode), e.target, "Link");
 
     function startGameFromCode(code) {
       const decoded = decodeJoinCode(code);
@@ -944,7 +959,6 @@
       showOwnHighlight = true;
 
       window.location.hash = encodeURIComponent(activeJoinCode);
-      document.getElementById("activeCodeBadge").textContent = activeJoinCode;
       document.getElementById("checkFeedback").textContent = "";
       document.getElementById("winModal").classList.add("hidden");
 
@@ -973,18 +987,19 @@
       const myWord = secretWords[myPlayer - 1] || "";
       const c = getPlayerColor(myPlayer);
       document.getElementById("secretWordPill").innerHTML =
-        `<span class="swatch" style="background:${c}"></span><span>P${myPlayer} Secret: <strong>${myWord}</strong></span>`;
+        `<span class="swatch" style="background:${c}"></span><span>P${myPlayer}: <strong>${myWord}</strong></span>`;
     }
 
     function hasAnyMarksInView() {
       const myWord = secretWords[myPlayer - 1];
+      const opponents = getOpponentIndices();
       for (let i = 0; i < boardWords.length; i++) {
         if (boardWords[i] === myWord) continue;
         if (activeView === "all") {
-          for (let p = 0; p < totalPlayers; p++) {
+          for (const p of opponents) {
             if (perPlayerEliminated[p][i]) return true;
           }
-        } else if (perPlayerEliminated[activeView - 1][i]) {
+        } else if (activeView !== myPlayer && perPlayerEliminated[activeView - 1][i]) {
           return true;
         }
       }
@@ -995,6 +1010,8 @@
       const wrap = document.getElementById("viewTabs");
       wrap.innerHTML = "";
 
+      if (activeView === myPlayer) activeView = "all";
+
       const allBtn = document.createElement("button");
       allBtn.type = "button";
       allBtn.className = `pill-btn ${activeView === "all" ? "active" : ""}`;
@@ -1002,7 +1019,9 @@
       allBtn.onclick = () => { activeView = "all"; renderViewBar(); renderGrid(); };
       wrap.appendChild(allBtn);
 
+      // Only show other players' views—never allow placing marks for your own color
       for (let p = 1; p <= totalPlayers; p++) {
+        if (p === myPlayer) continue;
         const b = document.createElement("button");
         b.type = "button";
         b.className = `pill-btn ${activeView === p ? "active" : ""}`;
@@ -1016,11 +1035,12 @@
       marksBtn.onclick = () => {
         const nextElim = !hasAnyMarksInView();
         const myWord = secretWords[myPlayer - 1];
+        const opponents = getOpponentIndices();
         for (let i = 0; i < boardWords.length; i++) {
           if (boardWords[i] === myWord) continue;
           if (activeView === "all") {
-            for (let p = 0; p < totalPlayers; p++) perPlayerEliminated[p][i] = nextElim;
-          } else {
+            for (const p of opponents) perPlayerEliminated[p][i] = nextElim;
+          } else if (activeView !== myPlayer) {
             perPlayerEliminated[activeView - 1][i] = nextElim;
           }
         }
@@ -1031,10 +1051,11 @@
 
     function getSingleRemainingByPlayer() {
       const byCard = new Map();
-      for (let p = 0; p < totalPlayers; p++) {
+      const myWord = secretWords[myPlayer - 1];
+      for (const p of getOpponentIndices()) {
         const remaining = [];
         for (let i = 0; i < boardWords.length; i++) {
-          if (boardWords[i] === secretWords[p]) continue;
+          if (boardWords[i] === myWord) continue;
           if (!perPlayerEliminated[p][i]) remaining.push(i);
         }
         if (remaining.length === 1) {
@@ -1055,6 +1076,7 @@
 
       const myWord = secretWords[myPlayer - 1];
       const myColor = getPlayerColor(myPlayer);
+      const opponents = getOpponentIndices();
       const narrowedMap = activeView === "all" ? getSingleRemainingByPlayer() : new Map();
 
       boardWords.forEach((word, idx) => {
@@ -1063,12 +1085,12 @@
 
         const isOwnWord = word === myWord;
         const elimPlayers = [];
-        for (let p = 0; p < totalPlayers; p++) {
+        for (const p of opponents) {
           if (perPlayerEliminated[p][idx]) elimPlayers.push(p);
         }
 
         const isElimInView = activeView === "all"
-          ? elimPlayers.length === totalPlayers
+          ? opponents.length > 0 && elimPlayers.length === opponents.length
           : perPlayerEliminated[activeView - 1][idx];
 
         if (isElimInView && !(isOwnWord && showOwnHighlight)) {
@@ -1114,13 +1136,13 @@
         }
 
         card.onclick = () => {
-          if (isOwnWord && showOwnHighlight) return;
+          if (isOwnWord) return;
           if (activeView === "all") {
             const nextState = !isElimInView;
-            for (let p = 0; p < totalPlayers; p++) {
-              if (boardWords[idx] !== secretWords[p]) perPlayerEliminated[p][idx] = nextState;
+            for (const p of opponents) {
+              perPlayerEliminated[p][idx] = nextState;
             }
-          } else {
+          } else if (activeView !== myPlayer) {
             perPlayerEliminated[activeView - 1][idx] = !perPlayerEliminated[activeView - 1][idx];
           }
           document.getElementById("checkFeedback").textContent = "";
@@ -1133,19 +1155,24 @@
     }
 
     document.getElementById("checkWinBtn").onclick = () => {
-      const remainingPerPlayer = [];
+      const myWord = secretWords[myPlayer - 1];
+      const guessedBySeat = [];
       for (let p = 0; p < totalPlayers; p++) {
-        remainingPerPlayer.push(boardWords.filter((w, i) => !perPlayerEliminated[p][i]));
+        if (p === myPlayer - 1) {
+          guessedBySeat.push([myWord]);
+        } else {
+          guessedBySeat.push(boardWords.filter((w, i) => w !== myWord && !perPlayerEliminated[p][i]));
+        }
       }
-      const allSingle = remainingPerPlayer.every((r) => r.length === 1);
-      const uniqueWords = new Set(remainingPerPlayer.map((r) => r[0]));
+      const allSingle = guessedBySeat.every((r) => r.length === 1);
+      const uniqueWords = new Set(guessedBySeat.map((r) => r[0]));
       if (allSingle && uniqueWords.size === totalPlayers) {
         document.getElementById("winSummary").textContent =
-          `Every seat narrowed to a unique word: ${remainingPerPlayer.map((r, i) => `P${i + 1}=${r[0]}`).join(", ")}.`;
+          `Every seat narrowed to a unique word: ${guessedBySeat.map((r, i) => `P${i + 1}=${r[0]}`).join(", ")}.`;
         document.getElementById("winModal").classList.remove("hidden");
       } else {
         document.getElementById("checkFeedback").textContent =
-          "Not quite—each player needs exactly 1 unique remaining word.";
+          "Not quite—each other player needs exactly 1 unique remaining word.";
       }
     };
 
