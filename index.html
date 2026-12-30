@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Word Grid</title>
+  <title>Word Who?</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -82,7 +82,7 @@
       margin-bottom: 8px;
     }
 
-    #room-input {
+    #game-input {
       width: 100%;
       padding: 13px 14px;
       border-radius: 12px;
@@ -96,7 +96,7 @@
       outline: none;
     }
 
-    #room-input:focus {
+    #game-input:focus {
       border-color: var(--accent);
     }
 
@@ -238,7 +238,7 @@
       cursor: pointer;
     }
 
-    .room-pill {
+    .game-pill {
       font-size: 10px;
       color: var(--muted);
       background: var(--surface);
@@ -494,7 +494,7 @@
       border: none;
     }
 
-    #win-new-room-btn {
+    #win-new-game-btn {
       background: var(--accent);
       color: #0f172a;
       border: none;
@@ -505,11 +505,11 @@
   <!-- SETUP SCREEN -->
   <div id="setup-screen">
     <div class="setup-card">
-      <h1>Word Grid</h1>
+      <h1>Word Who?</h1>
 
       <div class="field">
-        <label for="room-input">Room Word</label>
-        <input id="room-input" type="text" placeholder="e.g. PINEAPPLE" autocomplete="off" />
+        <label for="game-input">Game Word</label>
+        <input id="game-input" type="text" placeholder="e.g. PINEAPPLE" autocomplete="off" />
       </div>
 
       <div class="field">
@@ -542,9 +542,9 @@
       <div class="top-right">
         <div class="top-actions">
           <button class="icon-btn" id="toggle-secret-btn" type="button">Hide</button>
-          <button class="icon-btn" id="new-room-btn" type="button">New Room</button>
+          <button class="icon-btn" id="new-game-btn" type="button">New Game</button>
         </div>
-        <div class="room-pill" id="room-pill">Room: —</div>
+        <div class="game-pill" id="game-pill">Game: —</div>
       </div>
     </div>
 
@@ -568,7 +568,7 @@
       <div class="win-words" id="win-words"></div>
       <div class="win-actions">
         <button id="keep-playing-btn" type="button">Back to Grid</button>
-        <button id="win-new-room-btn" type="button">New Room</button>
+        <button id="win-new-game-btn" type="button">New Game</button>
       </div>
     </div>
   </div>
@@ -693,7 +693,7 @@
 
     let playerCount = 4;
     let myPlayer = 1;
-    let roomWord = "";
+    let gameWord = "";
     let boardWords = [];
     let assignedWords = [];
     let secretWord = "";
@@ -703,15 +703,15 @@
 
     const setupScreen = document.getElementById("setup-screen");
     const gameScreen = document.getElementById("game-screen");
-    const roomInput = document.getElementById("room-input");
+    const gameInput = document.getElementById("game-input");
     const countRow = document.getElementById("count-row");
     const playerRow = document.getElementById("player-row");
     const startBtn = document.getElementById("start-btn");
     const secretLabel = document.getElementById("secret-label");
     const secretWordEl = document.getElementById("secret-word");
     const toggleSecretBtn = document.getElementById("toggle-secret-btn");
-    const newRoomBtn = document.getElementById("new-room-btn");
-    const roomPill = document.getElementById("room-pill");
+    const newGameBtn = document.getElementById("new-game-btn");
+    const gamePill = document.getElementById("game-pill");
     const markerBar = document.getElementById("marker-bar");
     const wordGrid = document.getElementById("word-grid");
     const checkBtn = document.getElementById("check-btn");
@@ -719,7 +719,7 @@
     const winScreen = document.getElementById("win-screen");
     const winWords = document.getElementById("win-words");
     const keepPlayingBtn = document.getElementById("keep-playing-btn");
-    const winNewRoomBtn = document.getElementById("win-new-room-btn");
+    const winNewGameBtn = document.getElementById("win-new-game-btn");
 
     function renderPlayerSelector() {
       if (myPlayer > playerCount) myPlayer = playerCount;
@@ -765,7 +765,6 @@
       markerBar.appendChild(xBtn);
 
       for (let p = 1; p <= playerCount; p++) {
-        if (p === myPlayer) continue;
         const pBtn = document.createElement("button");
         pBtn.type = "button";
         pBtn.className = "tool-btn" + (activeTool === p ? " active" : "");
@@ -870,14 +869,14 @@
     }
 
     function startGame() {
-      const raw = roomInput.value.trim().toUpperCase();
+      const raw = gameInput.value.trim().toUpperCase();
       if (!raw) {
-        roomInput.focus();
+        gameInput.focus();
         return;
       }
 
-      roomWord = raw;
-      const seed = fnv1a(roomWord);
+      gameWord = raw;
+      const seed = fnv1a(gameWord);
       const rng = mulberry32(seed);
 
       boardWords = shuffle(WORD_LIST, rng).slice(0, 30);
@@ -890,7 +889,7 @@
       secretHidden = false;
       checkFeedback.textContent = "";
 
-      roomPill.textContent = "Room: " + roomWord;
+      gamePill.textContent = "Game: " + gameWord;
       updateSecretDisplay();
       renderMarkerBar();
       renderGrid();
@@ -918,7 +917,7 @@
         });
         winScreen.classList.remove("hidden");
       } else {
-        checkFeedback.textContent = "Not quite — keep questioning and eliminating.";
+        checkFeedback.textContent = "Not quite. Try again";
       }
     });
 
@@ -926,14 +925,14 @@
       winScreen.classList.add("hidden");
     });
 
-    winNewRoomBtn.addEventListener("click", () => {
+    winNewGameBtn.addEventListener("click", () => {
       winScreen.classList.add("hidden");
       gameScreen.classList.add("hidden");
       setupScreen.classList.remove("hidden");
     });
 
     startBtn.addEventListener("click", startGame);
-    roomInput.addEventListener("keydown", (e) => {
+    gameInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") startGame();
     });
 
@@ -942,7 +941,7 @@
       updateSecretDisplay();
     });
 
-    newRoomBtn.addEventListener("click", () => {
+    newGameBtn.addEventListener("click", () => {
       gameScreen.classList.add("hidden");
       setupScreen.classList.remove("hidden");
     });
