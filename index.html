@@ -13,6 +13,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --success: #22c55e;
       --danger: #ef4444;
     }
 
@@ -27,7 +28,9 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
     }
 
     button, input {
@@ -40,11 +43,12 @@
 
     /* Setup Screen */
     #setup-screen {
-      min-height: 100vh;
+      height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      overflow: hidden;
     }
 
     .setup-card {
@@ -58,17 +62,10 @@
     }
 
     .setup-card h1 {
-      margin: 0 0 6px;
+      margin: 0 0 20px;
       font-size: 28px;
       text-align: center;
       letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 0 0 22px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
     }
 
     .field {
@@ -168,23 +165,24 @@
 
     /* Game Screen */
     #game-screen {
+      width: 100%;
       max-width: 640px;
+      height: 100dvh;
       margin: 0 auto;
-      padding-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      flex-shrink: 0;
       background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--surface-2);
-      padding: 10px 12px;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .secret-block {
@@ -193,16 +191,16 @@
     }
 
     .secret-label {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .secret-word {
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 900;
       letter-spacing: 0.02em;
       color: #ffffff;
@@ -220,56 +218,57 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 5px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
     .top-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .icon-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 4px 8px;
+      border-radius: 7px;
       border: 1px solid var(--surface-2);
       background: var(--surface);
       color: var(--text);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .room-pill {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--surface-2);
       border-radius: 999px;
-      padding: 2px 8px;
+      padding: 1px 7px;
       font-weight: 700;
       letter-spacing: 0.04em;
     }
 
-    /* Compact Symbol-Only Marker Bar */
+    /* Compact Marker Bar */
     .marker-bar {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 10px 8px;
+      gap: 6px;
+      padding: 6px 8px;
       background: var(--surface);
       border-bottom: 1px solid var(--surface-2);
     }
 
     .tool-btn {
-      width: 38px;
-      height: 38px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: 2px solid transparent;
       background: var(--bg);
       color: var(--text);
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -280,41 +279,65 @@
 
     .tool-btn.active {
       border-color: #ffffff;
-      transform: scale(1.08);
+      transform: scale(1.06);
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
     }
 
     .tool-divider {
       width: 1px;
-      height: 24px;
+      height: 20px;
       background: var(--border);
       margin: 0 2px;
     }
 
-    /* 5x6 Card Grid */
+    .clear-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--surface-2);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* 5x6 Card Grid fills remaining viewport height */
     .grid-wrap {
-      padding: 8px;
+      flex: 1;
+      min-height: 0;
+      padding: 6px;
+      display: flex;
     }
 
     .word-grid {
+      width: 100%;
+      height: 100%;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      gap: 5px;
     }
 
     .word-card {
       position: relative;
-      min-height: 68px;
+      min-height: 0;
       background: var(--surface);
       border: 1.5px solid var(--surface-2);
-      border-radius: 10px;
-      padding: 6px 4px 16px;
+      border-radius: 8px;
+      padding: 4px 3px 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       cursor: pointer;
       user-select: none;
+      overflow: hidden;
       transition: transform 0.06s ease, opacity 0.12s ease;
     }
 
@@ -323,20 +346,11 @@
     }
 
     .card-text {
-      font-size: 13px;
-      font-weight: 800;
-      line-height: 1.15;
+      font-size: clamp(0.62rem, 2.4vw, 0.88rem);
+      font-weight: 700;
+      line-height: 1.08;
       color: var(--text);
       word-break: break-word;
-    }
-
-    @media (min-width: 480px) {
-      .word-card {
-        min-height: 78px;
-      }
-      .card-text {
-        font-size: 15px;
-      }
     }
 
     .word-card.eliminated {
@@ -352,20 +366,138 @@
 
     .card-dots {
       position: absolute;
-      bottom: 4px;
-      left: 3px;
-      right: 3px;
+      bottom: 3px;
+      left: 2px;
+      right: 2px;
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 3px;
+      gap: 2px;
     }
 
     .card-dot {
-      width: 9px;
-      height: 9px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       border: 1px solid rgba(15, 23, 42, 0.8);
+    }
+
+    /* Check Answer CTA */
+    .check-wrap {
+      flex-shrink: 0;
+      padding: 0 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .check-wrap:empty,
+    .check-wrap:has(#check-btn.hidden):has(.check-feedback:empty) {
+      display: none;
+    }
+
+    #check-btn {
+      width: 100%;
+      max-width: 420px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--success);
+      color: #052e16;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .check-feedback {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      text-align: center;
+    }
+
+    .check-feedback:empty {
+      display: none;
+    }
+
+    /* Win Screen Modal */
+    #win-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .win-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 2px solid var(--success);
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .win-card h2 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      color: #4ade80;
+    }
+
+    .win-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .win-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .win-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--surface-2);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .win-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .win-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #keep-playing-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+    }
+
+    #win-new-room-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
     }
   </style>
 </head>
@@ -374,7 +506,6 @@
   <div id="setup-screen">
     <div class="setup-card">
       <h1>Word Grid</h1>
-      <p class="subtitle">Same room word, same 30 cards — zero server needed.</p>
 
       <div class="field">
         <label for="room-input">Room Word</label>
@@ -422,87 +553,105 @@
     <div class="grid-wrap">
       <div class="word-grid" id="word-grid"></div>
     </div>
+
+    <div class="check-wrap" id="check-wrap">
+      <button id="check-btn" type="button" class="hidden">Check Answer</button>
+      <div class="check-feedback" id="check-feedback"></div>
+    </div>
+  </div>
+
+  <!-- YOU WIN SCREEN -->
+  <div id="win-screen" class="hidden">
+    <div class="win-card">
+      <h2>You Win!</h2>
+      <p>You narrowed it down to every player's secret word.</p>
+      <div class="win-words" id="win-words"></div>
+      <div class="win-actions">
+        <button id="keep-playing-btn" type="button">Back to Grid</button>
+        <button id="win-new-room-btn" type="button">New Room</button>
+      </div>
+    </div>
   </div>
 
   <script>
     const WORD_LIST = [
-  // Animals (90)
-  "ANT","ANTEATER","ANTELOPE","APE","ARMADILLO","BADGER","BAT","BEAR","BEAVER","BEE",
-  "BEETLE","BISON","BOAR","BUFFALO","BUTTERFLY","CAMEL","CAT","CATERPILLAR","CHEETAH","CHICKEN",
-  "CHIMPANZEE","COBRA","CONDOR","COUGAR","COW","COYOTE","CRAB","CRANE","CROW","DEER",
-  "DINGO","DOG","DOLPHIN","DONKEY","DOVE","DRAGONFLY","DUCK","EAGLE","EEL","ELEPHANT",
-  "ELK","EMU","FALCON","FERRET","FINCH","FISH","FLAMINGO","FLEA","FOX","FROG",
-  "GAZELLE","GECKO","GIRAFFE","GOAT","GOOSE","GORILLA","GRASSHOPPER","GULL","HAMSTER","HAWK",
-  "HEDGEHOG","HERON","HIPPO","HORNET","HORSE","HYENA","IGUANA","JACKAL","JAGUAR","JAY",
-  "JELLYFISH","KANGAROO","KOALA","LADYBUG","LEMUR","LEOPARD","LION","LIZARD","LLAMA","LOBSTER",
-  "LYNX","MACAW","MANTIS","MOLE","MONKEY","MOOSE","MOSQUITO","MOTH","MOUSE","MULE",
+      // Animals (90)
+      "ANT","ANTEATER","ANTELOPE","APE","ARMADILLO","BADGER","BAT","BEAR","BEAVER","BEE",
+      "BEETLE","BISON","BOAR","BUFFALO","BUTTERFLY","CAMEL","CAT","CATERPILLAR","CHEETAH","CHICKEN",
+      "CHIMPANZEE","COBRA","CONDOR","COUGAR","COW","COYOTE","CRAB","CRANE","CROW","DEER",
+      "DINGO","DOG","DOLPHIN","DONKEY","DOVE","DRAGONFLY","DUCK","EAGLE","EEL","ELEPHANT",
+      "ELK","EMU","FALCON","FERRET","FINCH","FISH","FLAMINGO","FLEA","FOX","FROG",
+      "GAZELLE","GECKO","GIRAFFE","GOAT","GOOSE","GORILLA","GRASSHOPPER","GULL","HAMSTER","HAWK",
+      "HEDGEHOG","HERON","HIPPO","HORNET","HORSE","HYENA","IGUANA","JACKAL","JAGUAR","JAY",
+      "JELLYFISH","KANGAROO","KOALA","LADYBUG","LEMUR","LEOPARD","LION","LIZARD","LLAMA","LOBSTER",
+      "LYNX","MACAW","MANTIS","MOLE","MONKEY","MOOSE","MOSQUITO","MOTH","MOUSE","MULE",
 
-  // Food & Drink (90)
-  "ALMOND","APPLE","APRICOT","ARTICHOKE","AVOCADO","BACON","BAGEL","BAGUETTE","BANANA","BARLEY",
-  "BASIL","BEEF","BEET","BERRY","BISCUIT","BLUEBERRY","BREAD","BROCCOLI","BROWNIE","BUTTER",
-  "CABBAGE","CAKE","CARAMEL","CARROT","CASHEW","CELERY","CEREAL","CHEESE","CHERRY","CHESTNUT",
-  "CHICKEN","CHILI","CHOCOLATE","CIDER","CINNAMON","COCONUT","COFFEE","COOKIE","CORN","CRACKER",
-  "CRANBERRY","CREAM","CROISSANT","CUCUMBER","CURRY","DONUT","DOUGH","DUMPLING","EGG","ESPRESSO",
-  "FIG","GARLIC","GINGER","GRAPE","GRAPEFRUIT","GRAVY","HAM","HAZELNUT","HONEY","HUMMUS",
-  "JAM","JUICE","KALE","KETCHUP","KIWI","LEMON","LENTIL","LETTUCE","LIME","MANGO",
-  "MAPLE","MELON","MILK","MINT","MUFFIN","MUSHROOM","MUSTARD","NOODLE","NUTMEG","OATMEAL",
-  "OLIVE","OMELET","ONION","ORANGE","OYSTER","PANCAKE","PAPAYA","PASTA","PEACH","PEANUT",
+      // Food & Drink (90)
+      "ALMOND","APPLE","APRICOT","ARTICHOKE","AVOCADO","BACON","BAGEL","BAGUETTE","BANANA","BARLEY",
+      "BASIL","BEEF","BEET","BERRY","BISCUIT","BLUEBERRY","BREAD","BROCCOLI","BROWNIE","BUTTER",
+      "CABBAGE","CAKE","CARAMEL","CARROT","CASHEW","CELERY","CEREAL","CHEESE","CHERRY","CHESTNUT",
+      "CHICKEN","CHILI","CHOCOLATE","CIDER","CINNAMON","COCONUT","COFFEE","COOKIE","CORN","CRACKER",
+      "CRANBERRY","CREAM","CROISSANT","CUCUMBER","CURRY","DONUT","DOUGH","DUMPLING","EGG","ESPRESSO",
+      "FIG","GARLIC","GINGER","GRAPE","GRAPEFRUIT","GRAVY","HAM","HAZELNUT","HONEY","HUMMUS",
+      "JAM","JUICE","KALE","KETCHUP","KIWI","LEMON","LENTIL","LETTUCE","LIME","MANGO",
+      "MAPLE","MELON","MILK","MINT","MUFFIN","MUSHROOM","MUSTARD","NOODLE","NUTMEG","OATMEAL",
+      "OLIVE","OMELET","ONION","ORANGE","OYSTER","PANCAKE","PAPAYA","PASTA","PEACH","PEANUT",
 
-  // Household & Everyday Objects (90)
-  "ALARM","APRON","ASHTRAY","BACKPACK","BAG","BASKET","BATTERY","BED","BELL","BENCH",
-  "BLANKET","BLENDER","BOOK","BOOKSHELF","BOOT","BOTTLE","BOWL","BOX","BRACELET","BROOM",
-  "BRUSH","BUCKET","BULB","BUTTON","CABINET","CALENDAR","CANDLE","CANVAS","CARPET","CHAIR",
-  "CHALK","CHARGER","CHEST","CLOCK","COASTER","COAT","COMB","COMFORTER","CONTAINER","COUCH",
-  "CURTAIN","CUSHION","DISH","DOOR","DOORKNOB","DRAWER","DRESSER","DRYER","DUSTER","ENVELOPE",
-  "FAN","FAUCET","FILE","FLASK","FOLDER","FORK","FRAME","FREEZER","FRIDGE","FUNNEL",
-  "GLASS","GLOVE","HANGER","HAMPER","IRON","JAR","JUG","KETTLE","KEY","KNIFE",
-  "KNOB","LAMP","LATCH","LAUNDRY","LID","LOCK","LUGGAGE","MAT","MATTRESS","MIRROR",
-  "MOP","MUG","NAIL","NAPKIN","NEEDLE","NOTEBOOK","OPENER","OVEN","PADLOCK","PAIL",
+      // Household & Everyday Objects (90)
+      "ALARM","APRON","ASHTRAY","BACKPACK","BAG","BASKET","BATTERY","BED","BELL","BENCH",
+      "BLANKET","BLENDER","BOOK","BOOKSHELF","BOOT","BOTTLE","BOWL","BOX","BRACELET","BROOM",
+      "BRUSH","BUCKET","BULB","BUTTON","CABINET","CALENDAR","CANDLE","CANVAS","CARPET","CHAIR",
+      "CHALK","CHARGER","CHEST","CLOCK","COASTER","COAT","COMB","COMFORTER","CONTAINER","COUCH",
+      "CURTAIN","CUSHION","DISH","DOOR","DOORKNOB","DRAWER","DRESSER","DRYER","DUSTER","ENVELOPE",
+      "FAN","FAUCET","FILE","FLASK","FOLDER","FORK","FRAME","FREEZER","FRIDGE","FUNNEL",
+      "GLASS","GLOVE","HANGER","HAMPER","IRON","JAR","JUG","KETTLE","KEY","KNIFE",
+      "KNOB","LAMP","LATCH","LAUNDRY","LID","LOCK","LUGGAGE","MAT","MATTRESS","MIRROR",
+      "MOP","MUG","NAIL","NAPKIN","NEEDLE","NOTEBOOK","OPENER","OVEN","PADLOCK","PAIL",
 
-  // Nature & Outdoors (90)
-  "ACORN","ASH","AVALANCHE","BAY","BEACH","BLOSSOM","BOULDER","BRANCH","BREEZE","BROOK",
-  "BRUSHWOOD","BUSH","CACTUS","CANYON","CAPE","CAVE","CLIFF","CLOUD","CLOVER","COAST",
-  "CORAL","CRATER","CREEK","CREST","CRYSTAL","DEW","DUNE","ECLIPSE","EMBER","ESTUARY",
-  "FERN","FIELD","FJORD","FLAME","FLOOD","FLOWER","FOG","FOREST","FOSSIL","FROST",
-  "GEYSER","GLACIER","GLEN","GORGE","GRASS","GROVE","GULF","HAIL","HARBOR","HILL",
-  "HORIZON","ICE","ICEBERG","ISLAND","IVY","JUNGLE","LAGOON","LAKE","LAVA","LEAF",
-  "LIGHTNING","LILY","LOG","MEADOW","MESA","METEOR","MIST","MOSS","MOUNTAIN","MUD",
-  "OASIS","OCEAN","PEBBLE","PENINSULA","PINE","POND","PRAIRIE","RAIN","RAINBOW","REEF",
-  "RIDGE","RIVER","ROCK","ROOT","SAND","SAVANNA","SEA","SEED","SHADE","SHORE",
+      // Nature & Outdoors (90)
+      "ACORN","ASH","AVALANCHE","BAY","BEACH","BLOSSOM","BOULDER","BRANCH","BREEZE","BROOK",
+      "BRUSHWOOD","BUSH","CACTUS","CANYON","CAPE","CAVE","CLIFF","CLOUD","CLOVER","COAST",
+      "CORAL","CRATER","CREEK","CREST","CRYSTAL","DEW","DUNE","ECLIPSE","EMBER","ESTUARY",
+      "FERN","FIELD","FJORD","FLAME","FLOOD","FLOWER","FOG","FOREST","FOSSIL","FROST",
+      "GEYSER","GLACIER","GLEN","GORGE","GRASS","GROVE","GULF","HAIL","HARBOR","HILL",
+      "HORIZON","ICE","ICEBERG","ISLAND","IVY","JUNGLE","LAGOON","LAKE","LAVA","LEAF",
+      "LIGHTNING","LILY","LOG","MEADOW","MESA","METEOR","MIST","MOSS","MOUNTAIN","MUD",
+      "OASIS","OCEAN","PEBBLE","PENINSULA","PINE","POND","PRAIRIE","RAIN","RAINBOW","REEF",
+      "RIDGE","RIVER","ROCK","ROOT","SAND","SAVANNA","SEA","SEED","SHADE","SHORE",
 
-  // Tools, Tech & Vehicles (90)
-  "AIRPLANE","AMBULANCE","ANCHOR","ANTENNA","ANVIL","AXE","BALLOON","BARGE","BIKE","BLADE",
-  "BOAT","BOLT","BRAKE","BULLDOZER","BUS","CABLE","CAMERA","CANNON","CANOE","CAR",
-  "CARGO","CHISEL","CIRCUIT","COMPASS","CONSOLE","CRANE","DRILL","DRONE","ENGINE","FERRY",
-  "FLIGHT","FORKLIFT","FURNACE","GEAR","GENERATOR","GLIDER","HAMMER","HARPOON","HELICOPTER","HELMET",
-  "HOOK","HOSE","HOVERCRAFT","HYDRANT","JACK","JET","KAYAK","KEYBOARD","KILN","LADDER",
-  "LASER","LATCHKEY","LEVER","LOCOMOTIVE","LOOM","MAGNET","MICROPHONE","MICROSCOPE","MODEM","MOTOR",
-  "MOTORCYCLE","MOUSE","MUFFLER","OAR","PAD","PEDAL","PENDULUM","PHONE","PICKAXE","PIPE",
-  "PISTON","PLANE","PLIERS","PLOW","POD","PRINTER","PROPELLER","PULLEY","PUMP","RADAR",
-  "RADIO","RAFT","RAIL","RAM","RATCHET","REACTOR","RECEIVER","REMOTE","RIG","ROCKET",
+      // Tools, Tech & Vehicles (90)
+      "AIRPLANE","AMBULANCE","ANCHOR","ANTENNA","ANVIL","AXE","BALLOON","BARGE","BIKE","BLADE",
+      "BOAT","BOLT","BRAKE","BULLDOZER","BUS","CABLE","CAMERA","CANNON","CANOE","CAR",
+      "CARGO","CHISEL","CIRCUIT","COMPASS","CONSOLE","CRANE","DRILL","DRONE","ENGINE","FERRY",
+      "FLIGHT","FORKLIFT","FURNACE","GEAR","GENERATOR","GLIDER","HAMMER","HARPOON","HELICOPTER","HELMET",
+      "HOOK","HOSE","HOVERCRAFT","HYDRANT","JACK","JET","KAYAK","KEYBOARD","KILN","LADDER",
+      "LASER","LATCHKEY","LEVER","LOCOMOTIVE","LOOM","MAGNET","MICROPHONE","MICROSCOPE","MODEM","MOTOR",
+      "MOTORCYCLE","MOUSE","MUFFLER","OAR","PAD","PEDAL","PENDULUM","PHONE","PICKAXE","PIPE",
+      "PISTON","PLANE","PLIERS","PLOW","POD","PRINTER","PROPELLER","PULLEY","PUMP","RADAR",
+      "RADIO","RAFT","RAIL","RAM","RATCHET","REACTOR","RECEIVER","REMOTE","RIG","ROCKET",
 
-  // Places, Buildings & Landmarks (90)
-  "ABBEY","AIRPORT","ALLEY","AMPHITHEATER","APARTMENT","AQUARIUM","ARCADE","ARENA","ATTIC","BAKERY",
-  "BALCONY","BANK","BARN","BASEMENT","BAZAAR","BEACHHOUSE","BELFRY","BISTRO","BUNKER","CABIN",
-  "CAFE","CAGE","CAMPUS","CANAL","CASTLE","CATHEDRAL","CELLAR","CHAPEL","CHATEAU","CHURCH",
-  "CINEMA","CITADEL","CLINIC","CLOISTER","COLOSSEUM","CONSERVATORY","COURTYARD","DOCK","DOME","EMBASSY",
-  "FACTORY","FARM","FORTRESS","FOUNTAIN","GALLERY","GARAGE","GAZEBO","GYM","HANGAR","HARBORFRONT",
-  "HOSPITAL","HOSTEL","HOTEL","HUT","IGLOO","INN","JAIL","KIOSK","LAB","LAUNDROMAT",
-  "LIBRARY","LIGHTHOUSE","MANOR","MANSION","MARKET","MONASTERY","MONUMENT","MOSQUE","MUSEUM","ORCHARD",
-  "PALACE","PARK","PAVILION","PIER","PLANETARIUM","PLAZA","PORT","PRISON","PUB","PYRAMID",
-  "RANCH","RESORT","RUINS","SANCTUARY","SAUNA","SCHOOL","SHED","SHELTER","SHRINE","SILO",
+      // Places, Buildings & Landmarks (90)
+      "ABBEY","AIRPORT","ALLEY","AMPHITHEATER","APARTMENT","AQUARIUM","ARCADE","ARENA","ATTIC","BAKERY",
+      "BALCONY","BANK","BARN","BASEMENT","BAZAAR","BEACHHOUSE","BELFRY","BISTRO","BUNKER","CABIN",
+      "CAFE","CAGE","CAMPUS","CANAL","CASTLE","CATHEDRAL","CELLAR","CHAPEL","CHATEAU","CHURCH",
+      "CINEMA","CITADEL","CLINIC","CLOISTER","COLOSSEUM","CONSERVATORY","COURTYARD","DOCK","DOME","EMBASSY",
+      "FACTORY","FARM","FORTRESS","FOUNTAIN","GALLERY","GARAGE","GAZEBO","GYM","HANGAR","HARBORFRONT",
+      "HOSPITAL","HOSTEL","HOTEL","HUT","IGLOO","INN","JAIL","KIOSK","LAB","LAUNDROMAT",
+      "LIBRARY","LIGHTHOUSE","MANOR","MANSION","MARKET","MONASTERY","MONUMENT","MOSQUE","MUSEUM","ORCHARD",
+      "PALACE","PARK","PAVILION","PIER","PLANETARIUM","PLAZA","PORT","PRISON","PUB","PYRAMID",
+      "RANCH","RESORT","RUINS","SANCTUARY","SAUNA","SCHOOL","SHED","SHELTER","SHRINE","SILO",
 
-  // Fantasy, Arts & Objects (90)
-  "ALTAR","AMULET","ARCH","ARMOR","ARROW","ATLAS","BANNER","BARREL","BEACON","BELLFLOWER",
-  "BLADEWORK","BOOKMARK","BOW","BRASS","BRONZE","BUST","CANDELABRA","CAPELET","CARD","CAROUSEL",
-  "CAULDRON","CHALICE","CHARM","CHESS","CHIME","CLOAK","COIN","COLLAR","COSTUME","CROWN",
-  "DAGGER","DAISY","DECK","DIADEM","DICE","DRUM","DUEL","ELIXIR","EMBLEM","EMERALD",
-  "FANFARE","FANG","FEATHER","FIFE","FLAG","FLUTE","FOIL","FOUNTAINPEN","GAUNTLET","GEM",
-  "GLOBE","GOBLET","GONG","GRAIL","GRIMOIRE","GUITAR","HALBERD","HARP","HELM","HOURGLASS",
-  "IDOL","INKWELL","INSTRUMENT","IVORY","JEWEL","LANTERN","LUTE","LYRE","MALLET","MASK",
-  "MEDAL","MEDALLION","MONOCLE","MOSAIC","MURAL","NECKLACE","OBELISK","ORB","PAINTING","PALETTE",
-  "PARCHMENT","PENDANT","PIANO","POTION","QUILL","RELIC","RIBBON","RING","SCROLL","SHIELD"
-];
+      // Fantasy, Arts & Objects (90)
+      "ALTAR","AMULET","ARCH","ARMOR","ARROW","ATLAS","BANNER","BARREL","BEACON","BELLFLOWER",
+      "BLADEWORK","BOOKMARK","BOW","BRASS","BRONZE","BUST","CANDELABRA","CAPELET","CARD","CAROUSEL",
+      "CAULDRON","CHALICE","CHARM","CHESS","CHIME","CLOAK","COIN","COLLAR","COSTUME","CROWN",
+      "DAGGER","DAISY","DECK","DIADEM","DICE","DRUM","DUEL","ELIXIR","EMBLEM","EMERALD",
+      "FANFARE","FANG","FEATHER","FIFE","FLAG","FLUTE","FOIL","FOUNTAINPEN","GAUNTLET","GEM",
+      "GLOBE","GOBLET","GONG","GRAIL","GRIMOIRE","GUITAR","HALBERD","HARP","HELM","HOURGLASS",
+      "IDOL","INKWELL","INSTRUMENT","IVORY","JEWEL","LANTERN","LUTE","LYRE","MALLET","MASK",
+      "MEDAL","MEDALLION","MONOCLE","MOSAIC","MURAL","NECKLACE","OBELISK","ORB","PAINTING","PALETTE",
+      "PARCHMENT","PENDANT","PIANO","POTION","QUILL","RELIC","RIBBON","RING","SCROLL","SHIELD"
+    ];
 
     const PLAYER_COLORS = [
       "#ef4444", // P1 Red
@@ -513,7 +662,6 @@
       "#ec4899"  // P6 Pink
     ];
 
-    // Deterministic FNV-1a 32-bit hash
     function fnv1a(str) {
       let h = 0x811c9dc5;
       for (let i = 0; i < str.length; i++) {
@@ -523,7 +671,6 @@
       return h >>> 0;
     }
 
-    // Deterministic Mulberry32 PRNG
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -544,17 +691,16 @@
       return copy;
     }
 
-    // State
     let playerCount = 4;
     let myPlayer = 1;
     let roomWord = "";
     let boardWords = [];
+    let assignedWords = [];
     let secretWord = "";
     let secretHidden = false;
-    let activeTool = "x"; // "x" or player number (1..6)
-    let cardState = []; // [{ eliminated: bool, dots: Set<number> }]
+    let activeTool = "x";
+    let cardState = [];
 
-    // Elements
     const setupScreen = document.getElementById("setup-screen");
     const gameScreen = document.getElementById("game-screen");
     const roomInput = document.getElementById("room-input");
@@ -568,6 +714,12 @@
     const roomPill = document.getElementById("room-pill");
     const markerBar = document.getElementById("marker-bar");
     const wordGrid = document.getElementById("word-grid");
+    const checkBtn = document.getElementById("check-btn");
+    const checkFeedback = document.getElementById("check-feedback");
+    const winScreen = document.getElementById("win-screen");
+    const winWords = document.getElementById("win-words");
+    const keepPlayingBtn = document.getElementById("keep-playing-btn");
+    const winNewRoomBtn = document.getElementById("win-new-room-btn");
 
     function renderPlayerSelector() {
       if (myPlayer > playerCount) myPlayer = playerCount;
@@ -601,7 +753,6 @@
     function renderMarkerBar() {
       markerBar.innerHTML = "";
 
-      // Eliminate X tool
       const xBtn = document.createElement("button");
       xBtn.type = "button";
       xBtn.className = "tool-btn" + (activeTool === "x" ? " active" : "");
@@ -613,16 +764,13 @@
       });
       markerBar.appendChild(xBtn);
 
-      // Colored player dot tools (exclude self)
       for (let p = 1; p <= playerCount; p++) {
         if (p === myPlayer) continue;
         const pBtn = document.createElement("button");
         pBtn.type = "button";
         pBtn.className = "tool-btn" + (activeTool === p ? " active" : "");
         pBtn.style.background = PLAYER_COLORS[p - 1];
-        pBtn.style.color = "#0f172a";
-        pBtn.textContent = p;
-        pBtn.title = "Mark Player " + p;
+        pBtn.setAttribute("aria-label", "Player " + p + " color");
         pBtn.addEventListener("click", () => {
           activeTool = p;
           renderMarkerBar();
@@ -634,20 +782,33 @@
       divider.className = "tool-divider";
       markerBar.appendChild(divider);
 
-      // Clear marks tool
       const clearBtn = document.createElement("button");
       clearBtn.type = "button";
-      clearBtn.className = "tool-btn";
-      clearBtn.textContent = "🗑";
-      clearBtn.title = "Clear all marks";
+      clearBtn.className = "clear-btn";
+      clearBtn.innerHTML = "<span>🗑</span><span>Clear all marks</span>";
       clearBtn.addEventListener("click", () => {
         cardState.forEach((s) => {
           s.eliminated = false;
           s.dots.clear();
         });
+        checkFeedback.textContent = "";
         renderGrid();
       });
       markerBar.appendChild(clearBtn);
+    }
+
+    function getRemainingWords() {
+      return boardWords.filter((_, idx) => !cardState[idx].eliminated);
+    }
+
+    function updateCheckButton() {
+      const remaining = getRemainingWords();
+      if (remaining.length === playerCount) {
+        checkBtn.classList.remove("hidden");
+      } else {
+        checkBtn.classList.add("hidden");
+        checkFeedback.textContent = "";
+      }
     }
 
     function renderGrid() {
@@ -686,11 +847,13 @@
               state.dots.add(activeTool);
             }
           }
+          checkFeedback.textContent = "";
           renderGrid();
         });
 
         wordGrid.appendChild(card);
       });
+      updateCheckButton();
     }
 
     function updateSecretDisplay() {
@@ -717,16 +880,15 @@
       const seed = fnv1a(roomWord);
       const rng = mulberry32(seed);
 
-      // Select 30 words deterministically for the board
       boardWords = shuffle(WORD_LIST, rng).slice(0, 30);
-
-      // Deterministically deal unique secret words from the 30-word board
       const dealOrder = shuffle(boardWords, rng);
-      secretWord = dealOrder[myPlayer - 1];
+      assignedWords = dealOrder.slice(0, playerCount);
+      secretWord = assignedWords[myPlayer - 1];
 
       cardState = boardWords.map(() => ({ eliminated: false, dots: new Set() }));
       activeTool = "x";
       secretHidden = false;
+      checkFeedback.textContent = "";
 
       roomPill.textContent = "Room: " + roomWord;
       updateSecretDisplay();
@@ -735,7 +897,40 @@
 
       setupScreen.classList.add("hidden");
       gameScreen.classList.remove("hidden");
+      winScreen.classList.add("hidden");
     }
+
+    checkBtn.addEventListener("click", () => {
+      const remaining = getRemainingWords();
+      if (remaining.length !== playerCount) return;
+
+      const remainingSet = new Set(remaining);
+      const allMatch = assignedWords.every((w) => remainingSet.has(w));
+
+      if (allMatch) {
+        winWords.innerHTML = "";
+        assignedWords.forEach((word, i) => {
+          const chip = document.createElement("span");
+          chip.className = "win-chip";
+          chip.style.borderColor = PLAYER_COLORS[i];
+          chip.textContent = word;
+          winWords.appendChild(chip);
+        });
+        winScreen.classList.remove("hidden");
+      } else {
+        checkFeedback.textContent = "Not quite — keep questioning and eliminating.";
+      }
+    });
+
+    keepPlayingBtn.addEventListener("click", () => {
+      winScreen.classList.add("hidden");
+    });
+
+    winNewRoomBtn.addEventListener("click", () => {
+      winScreen.classList.add("hidden");
+      gameScreen.classList.add("hidden");
+      setupScreen.classList.remove("hidden");
+    });
 
     startBtn.addEventListener("click", startGame);
     roomInput.addEventListener("keydown", (e) => {
@@ -752,7 +947,6 @@
       setupScreen.classList.remove("hidden");
     });
 
-    // Init
     renderPlayerSelector();
   </script>
 </body>
