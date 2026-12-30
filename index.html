@@ -5,241 +5,206 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Word Grid</title>
   <style>
-    /* ============================
-       1. RESET & DESIGN TOKENS
-    ============================ */
-    *, *::before, *::after {
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+    }
+
+    * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    :root {
-      --bg: #0f1117;
-      --surface: #181c26;
-      --surface-elevated: #232838;
-      --border: #2e3447;
-      --border-strong: #46506e;
-      --text: #f4f6fb;
-      --text-muted: #939db8;
-      --accent: #6366f1;
-      --accent-hover: #818cf8;
-      --danger: #ef4444;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
-    }
-
     html, body {
-      width: 100%;
-      min-height: 100%;
-      background-color: var(--bg);
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
     }
 
-    button {
+    button, input {
       font-family: inherit;
-      color: inherit;
-      background: none;
-      border: none;
-      cursor: pointer;
-      outline: none;
-      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.95);
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* ============================
-       2. SETUP SCREEN
-    ============================ */
+    /* Setup Screen */
     #setup-screen {
-      min-height: 100dvh;
-      width: 100%;
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
     .setup-card {
       width: 100%;
       max-width: 400px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 32px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
+      border: 1px solid var(--surface-2);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
 
-    .brand {
+    .setup-card h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
       text-align: center;
+      letter-spacing: -0.02em;
     }
 
-    .brand h1 {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-      margin-bottom: 6px;
+    .subtitle {
+      margin: 0 0 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
     }
 
-    .brand p {
-      font-size: 0.92rem;
-      line-height: 1.45;
-      color: var(--text-muted);
+    .field {
+      margin-bottom: 18px;
     }
 
-    .setup-form {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .field-label {
-      font-size: 0.78rem;
+    .field label {
+      display: block;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-muted);
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    .room-input {
+    #room-input {
       width: 100%;
-      padding: 14px 16px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid var(--border);
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--surface-2);
       background: var(--bg);
       color: var(--text);
-      font-size: 1.05rem;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .room-input::placeholder {
-      color: #525b73;
-      font-weight: 400;
-    }
-
-    .room-input:focus {
+    #room-input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
     }
 
-    .input-error {
-      font-size: 0.8rem;
-      color: var(--danger);
-      min-height: 1em;
-    }
-
-    .player-selector {
+    .pill-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
     }
 
-    .player-pill {
+    .pill-btn {
       padding: 11px 0;
-      border-radius: 999px;
+      border-radius: 12px;
+      border: 2px solid var(--surface-2);
       background: var(--bg);
-      border: 1.5px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.98rem;
-      font-weight: 700;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    .player-pill.active {
-      background: rgba(99, 102, 241, 0.18);
+    .pill-btn.active {
       border-color: var(--accent);
-      color: #ffffff;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
     }
 
-    .start-btn {
-      width: 100%;
-      padding: 15px;
-      border-radius: var(--radius-md);
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 1.05rem;
-      font-weight: 700;
-      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
-      margin-top: 4px;
-    }
-
-    .start-btn:hover {
-      background: var(--accent-hover);
-    }
-
-    /* ============================
-       3. GAME SCREEN
-    ============================ */
-    #game-screen {
+    .player-row {
       display: flex;
-      flex-direction: column;
-      width: 100%;
-      max-width: 680px;
-      min-height: 100dvh;
-      margin: 0 auto;
-      padding: 10px 10px 14px;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    /* Sticky Top Bar */
+    .player-btn {
+      flex: 1 1 0;
+      min-width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--surface-2);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-btn.active {
+      color: #0f172a;
+      border-color: #ffffff;
+    }
+
+    #start-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Game Screen */
+    #game-screen {
+      max-width: 640px;
+      margin: 0 auto;
+      padding-bottom: 20px;
+    }
+
     .top-bar {
       position: sticky;
       top: 0;
       z-index: 20;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--surface-2);
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      flex-shrink: 0;
+      gap: 10px;
     }
 
-    .secret-box {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    .secret-block {
       min-width: 0;
       flex: 1;
     }
 
     .secret-label {
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.09em;
+      font-size: 10px;
+      font-weight: 700;
       text-transform: uppercase;
-      color: var(--accent-hover);
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 2px;
     }
 
     .secret-word {
-      font-size: 1.45rem;
-      font-weight: 800;
-      line-height: 1.15;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
@@ -247,11 +212,11 @@
     }
 
     .secret-word.masked {
-      color: var(--text-muted);
+      color: var(--muted);
       letter-spacing: 0.16em;
     }
 
-    .top-controls {
+    .top-right {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
@@ -259,781 +224,536 @@
       flex-shrink: 0;
     }
 
-    .top-btn-row {
+    .top-actions {
       display: flex;
-      align-items: center;
       gap: 6px;
     }
 
-    .bar-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
+    .icon-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--surface-2);
+      background: var(--surface);
       color: var(--text);
-      font-size: 0.78rem;
+      font-size: 12px;
       font-weight: 700;
-      white-space: nowrap;
+      cursor: pointer;
     }
 
-    .bar-btn:hover {
-      border-color: var(--border-strong);
-      color: #ffffff;
-    }
-
-    .bar-btn svg {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-    }
-
-    .bar-btn.secondary {
-      color: var(--text-muted);
-    }
-
-    .room-badge {
-      font-size: 0.65rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--bg);
-      border: 1px solid var(--border);
+    .room-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--surface-2);
       border-radius: 999px;
       padding: 2px 8px;
-      max-width: 145px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-weight: 700;
+      letter-spacing: 0.04em;
     }
 
-    /* Compact Symbol-Only Marker Toolbar */
+    /* Compact Symbol-Only Marker Bar */
     .marker-bar {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 2px 0;
-      flex-shrink: 0;
-      width: 100%;
+      gap: 8px;
+      padding: 10px 8px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--surface-2);
     }
 
     .tool-btn {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      display: inline-flex;
+      border: 2px solid transparent;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
-      font-weight: 900;
+      cursor: pointer;
       flex-shrink: 0;
-    }
-
-    .tool-btn.eliminate-btn {
-      color: var(--danger);
     }
 
     .tool-btn.active {
       border-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
       transform: scale(1.08);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
     }
 
-    .tool-btn.color-btn {
-      padding: 0;
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .tool-btn.color-btn.active {
-      border-color: #ffffff;
-    }
-
-    .dot-circle {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-    }
-
-    .toolbar-divider {
+    .tool-divider {
       width: 1px;
-      height: 22px;
+      height: 24px;
       background: var(--border);
       margin: 0 2px;
-      flex-shrink: 0;
-    }
-
-    .clear-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1.5px dashed var(--border-strong);
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .clear-btn:hover {
-      color: #ffffff;
-      border-color: var(--text-muted);
-    }
-
-    .clear-btn svg {
-      width: 16px;
-      height: 16px;
     }
 
     /* 5x6 Card Grid */
+    .grid-wrap {
+      padding: 8px;
+    }
+
     .word-grid {
-      flex: 1;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      grid-auto-rows: minmax(64px, 1fr);
       gap: 6px;
-      width: 100%;
     }
 
     .word-card {
       position: relative;
+      min-height: 68px;
+      background: var(--surface);
+      border: 1.5px solid var(--surface-2);
+      border-radius: 10px;
+      padding: 6px 4px 16px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      width: 100%;
-      min-height: 64px;
-      padding: 6px 3px 16px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
+      cursor: pointer;
       user-select: none;
-      overflow: hidden;
+      transition: transform 0.06s ease, opacity 0.12s ease;
     }
 
-    .word-card.has-dots:not(.eliminated) {
-      background: var(--surface-elevated);
-      border-color: var(--border-strong);
+    .word-card:active {
+      transform: scale(0.96);
     }
 
-    .word-card.eliminated {
-      background: rgba(239, 68, 68, 0.08);
-      border-color: rgba(239, 68, 68, 0.35);
-      opacity: 0.42;
-    }
-
-    .word-text {
+    .card-text {
       font-size: 13px;
       font-weight: 800;
       line-height: 1.15;
-      letter-spacing: -0.015em;
       color: var(--text);
-      max-width: 100%;
-      overflow-wrap: anywhere;
       word-break: break-word;
-      hyphens: auto;
     }
 
-    .word-card.eliminated .word-text {
+    @media (min-width: 480px) {
+      .word-card {
+        min-height: 78px;
+      }
+      .card-text {
+        font-size: 15px;
+      }
+    }
+
+    .word-card.eliminated {
+      background: #131c31;
+      border-color: #1e293b;
+      opacity: 0.38;
+    }
+
+    .word-card.eliminated .card-text {
       text-decoration: line-through;
-      text-decoration-thickness: 2px;
-      text-decoration-color: var(--danger);
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
     .card-dots {
       position: absolute;
       bottom: 4px;
-      left: 0;
-      right: 0;
+      left: 3px;
+      right: 3px;
       display: flex;
-      align-items: center;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 3px;
-      min-height: 8px;
-      padding: 0 2px;
     }
 
     .card-dot {
-      width: 7px;
-      height: 7px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
-    }
-
-    /* ============================
-       4. CONFIRMATION MODAL
-    ============================ */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 320px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .modal-card h2 {
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    .modal-card p {
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: var(--text-muted);
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .modal-btn {
-      padding: 11px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .modal-btn.cancel {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .modal-btn.confirm {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    /* Tablet & Desktop Scaling */
-    @media (min-width: 540px) {
-      #game-screen {
-        padding: 16px;
-        gap: 12px;
-      }
-
-      .word-grid {
-        gap: 8px;
-        grid-auto-rows: minmax(76px, 1fr);
-      }
-
-      .word-card {
-        padding: 8px 6px 20px;
-        border-radius: var(--radius-md);
-      }
-
-      .word-text {
-        font-size: 16px;
-      }
-
-      .card-dot {
-        width: 9px;
-        height: 9px;
-      }
-
-      .marker-bar {
-        gap: 10px;
-      }
-
-      .tool-btn,
-      .clear-btn {
-        width: 40px;
-        height: 40px;
-      }
+      border: 1px solid rgba(15, 23, 42, 0.8);
     }
   </style>
 </head>
 <body>
-
-  <!-- ============================
-       SETUP SCREEN
-  ============================ -->
-  <main id="setup-screen">
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen">
     <div class="setup-card">
-      <div class="brand">
-        <h1>Word Grid</h1>
-        <p>Enter the same room word on every phone to generate the exact same 30-word board. Ask yes/no questions to deduce everyone's secret word.</p>
+      <h1>Word Grid</h1>
+      <p class="subtitle">Same room word, same 30 cards — zero server needed.</p>
+
+      <div class="field">
+        <label for="room-input">Room Word</label>
+        <input id="room-input" type="text" placeholder="e.g. PINEAPPLE" autocomplete="off" />
       </div>
 
-      <form id="setup-form" class="setup-form" novalidate>
-        <div class="field-group">
-          <label for="room-word-input" class="field-label">Room Word (Shared Seed)</label>
-          <input
-            id="room-word-input"
-            class="room-input"
-            type="text"
-            placeholder="e.g. banana, taco, comet..."
-            autocomplete="off"
-            autocapitalize="none"
-            spellcheck="false"
-            required
-          />
-          <div id="input-error" class="input-error" aria-live="polite"></div>
+      <div class="field">
+        <label>Number of Players</label>
+        <div class="pill-row" id="count-row">
+          <button type="button" class="pill-btn" data-count="2">2</button>
+          <button type="button" class="pill-btn" data-count="3">3</button>
+          <button type="button" class="pill-btn active" data-count="4">4</button>
+          <button type="button" class="pill-btn" data-count="5">5</button>
+          <button type="button" class="pill-btn" data-count="6">6</button>
         </div>
+      </div>
 
-        <div class="field-group">
-          <span class="field-label">Players</span>
-          <div id="player-selector" class="player-selector" role="radiogroup" aria-label="Number of players">
-            <button type="button" class="player-pill" data-count="2">2</button>
-            <button type="button" class="player-pill" data-count="3">3</button>
-            <button type="button" class="player-pill active" data-count="4">4</button>
-            <button type="button" class="player-pill" data-count="5">5</button>
-            <button type="button" class="player-pill" data-count="6">6</button>
-          </div>
-        </div>
+      <div class="field">
+        <label>I am Player #</label>
+        <div class="player-row" id="player-row"></div>
+      </div>
 
-        <button type="submit" class="start-btn">Start Game</button>
-      </form>
+      <button id="start-btn" type="button">Start Game</button>
     </div>
-  </main>
+  </div>
 
-  <!-- ============================
-       GAME SCREEN
-  ============================ -->
-  <main id="game-screen" class="hidden">
-    <header class="top-bar">
-      <div class="secret-box">
-        <span class="secret-label">Secret Word</span>
-        <span id="secret-word-display" class="secret-word">WORD</span>
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="hidden">
+    <div class="top-bar">
+      <div class="secret-block">
+        <div class="secret-label" id="secret-label">Secret Word</div>
+        <div class="secret-word" id="secret-word">—</div>
       </div>
-
-      <div class="top-controls">
-        <div class="top-btn-row">
-          <button id="toggle-secret-btn" class="bar-btn" type="button" aria-label="Hide or show secret word">
-            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <span id="toggle-secret-label">Hide</span>
-          </button>
-
-          <button id="new-room-btn" class="bar-btn secondary" type="button">New Room</button>
+      <div class="top-right">
+        <div class="top-actions">
+          <button class="icon-btn" id="toggle-secret-btn" type="button">Hide</button>
+          <button class="icon-btn" id="new-room-btn" type="button">New Room</button>
         </div>
-        <span id="room-badge" class="room-badge">Room: </span>
+        <div class="room-pill" id="room-pill">Room: —</div>
       </div>
-    </header>
+    </div>
 
-    <nav id="marker-bar" class="marker-bar" aria-label="Card marking tools"></nav>
+    <div class="marker-bar" id="marker-bar"></div>
 
-    <section id="word-grid" class="word-grid" aria-label="30-word grid"></section>
-  </main>
-
-  <!-- ============================
-       NEW ROOM CONFIRM MODAL
-  ============================ -->
-  <div id="reset-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
-    <div class="modal-card">
-      <h2 id="reset-modal-title">Start a new room?</h2>
-      <p>This returns to the setup screen and clears all of your current board marks.</p>
-      <div class="modal-actions">
-        <button id="modal-cancel" type="button" class="modal-btn cancel">Cancel</button>
-        <button id="modal-confirm" type="button" class="modal-btn confirm">New Room</button>
-      </div>
+    <div class="grid-wrap">
+      <div class="word-grid" id="word-grid"></div>
     </div>
   </div>
 
   <script>
-    (function () {
-      "use strict";
+    const WORD_LIST = [
+  // Animals (90)
+  "ANT","ANTEATER","ANTELOPE","APE","ARMADILLO","BADGER","BAT","BEAR","BEAVER","BEE",
+  "BEETLE","BISON","BOAR","BUFFALO","BUTTERFLY","CAMEL","CAT","CATERPILLAR","CHEETAH","CHICKEN",
+  "CHIMPANZEE","COBRA","CONDOR","COUGAR","COW","COYOTE","CRAB","CRANE","CROW","DEER",
+  "DINGO","DOG","DOLPHIN","DONKEY","DOVE","DRAGONFLY","DUCK","EAGLE","EEL","ELEPHANT",
+  "ELK","EMU","FALCON","FERRET","FINCH","FISH","FLAMINGO","FLEA","FOX","FROG",
+  "GAZELLE","GECKO","GIRAFFE","GOAT","GOOSE","GORILLA","GRASSHOPPER","GULL","HAMSTER","HAWK",
+  "HEDGEHOG","HERON","HIPPO","HORNET","HORSE","HYENA","IGUANA","JACKAL","JAGUAR","JAY",
+  "JELLYFISH","KANGAROO","KOALA","LADYBUG","LEMUR","LEOPARD","LION","LIZARD","LLAMA","LOBSTER",
+  "LYNX","MACAW","MANTIS","MOLE","MONKEY","MOOSE","MOSQUITO","MOTH","MOUSE","MULE",
 
-      /* ---------------------------------------------------------
-         1. WORD LIST (210 distinct everyday nouns)
-      --------------------------------------------------------- */
-      const WORD_LIST = [
-        // Animals (35)
-        "Elephant", "Penguin", "Dolphin", "Giraffe", "Octopus",
-        "Kangaroo", "Tiger", "Shark", "Flamingo", "Hedgehog",
-        "Butterfly", "Owl", "Whale", "Scorpion", "Turtle",
-        "Squirrel", "Crocodile", "Peacock", "Camel", "Bat",
-        "Lobster", "Spider", "Frog", "Eagle", "Panda",
-        "Zebra", "Hamster", "Jellyfish", "Bee", "Wolf",
-        "Seahorse", "Parrot", "Gorilla", "Snail", "Raccoon",
+  // Food & Drink (90)
+  "ALMOND","APPLE","APRICOT","ARTICHOKE","AVOCADO","BACON","BAGEL","BAGUETTE","BANANA","BARLEY",
+  "BASIL","BEEF","BEET","BERRY","BISCUIT","BLUEBERRY","BREAD","BROCCOLI","BROWNIE","BUTTER",
+  "CABBAGE","CAKE","CARAMEL","CARROT","CASHEW","CELERY","CEREAL","CHEESE","CHERRY","CHESTNUT",
+  "CHICKEN","CHILI","CHOCOLATE","CIDER","CINNAMON","COCONUT","COFFEE","COOKIE","CORN","CRACKER",
+  "CRANBERRY","CREAM","CROISSANT","CUCUMBER","CURRY","DONUT","DOUGH","DUMPLING","EGG","ESPRESSO",
+  "FIG","GARLIC","GINGER","GRAPE","GRAPEFRUIT","GRAVY","HAM","HAZELNUT","HONEY","HUMMUS",
+  "JAM","JUICE","KALE","KETCHUP","KIWI","LEMON","LENTIL","LETTUCE","LIME","MANGO",
+  "MAPLE","MELON","MILK","MINT","MUFFIN","MUSHROOM","MUSTARD","NOODLE","NUTMEG","OATMEAL",
+  "OLIVE","OMELET","ONION","ORANGE","OYSTER","PANCAKE","PAPAYA","PASTA","PEACH","PEANUT",
 
-        // Foods & Drinks (35)
-        "Pizza", "Sushi", "Banana", "Avocado", "Popcorn",
-        "Chocolate", "Pancake", "Taco", "Broccoli", "Cheese",
-        "Donut", "Watermelon", "Burger", "Pretzel", "Garlic",
-        "Honey", "Lemon", "Spaghetti", "Waffle", "Coconut",
-        "Pineapple", "Bacon", "Coffee", "Soup", "Cookie",
-        "Carrot", "Strawberry", "Onion", "Sandwich", "Muffin",
-        "Burrito", "Cinnamon", "Cucumber", "Pickles", "Ramen",
+  // Household & Everyday Objects (90)
+  "ALARM","APRON","ASHTRAY","BACKPACK","BAG","BASKET","BATTERY","BED","BELL","BENCH",
+  "BLANKET","BLENDER","BOOK","BOOKSHELF","BOOT","BOTTLE","BOWL","BOX","BRACELET","BROOM",
+  "BRUSH","BUCKET","BULB","BUTTON","CABINET","CALENDAR","CANDLE","CANVAS","CARPET","CHAIR",
+  "CHALK","CHARGER","CHEST","CLOCK","COASTER","COAT","COMB","COMFORTER","CONTAINER","COUCH",
+  "CURTAIN","CUSHION","DISH","DOOR","DOORKNOB","DRAWER","DRESSER","DRYER","DUSTER","ENVELOPE",
+  "FAN","FAUCET","FILE","FLASK","FOLDER","FORK","FRAME","FREEZER","FRIDGE","FUNNEL",
+  "GLASS","GLOVE","HANGER","HAMPER","IRON","JAR","JUG","KETTLE","KEY","KNIFE",
+  "KNOB","LAMP","LATCH","LAUNDRY","LID","LOCK","LUGGAGE","MAT","MATTRESS","MIRROR",
+  "MOP","MUG","NAIL","NAPKIN","NEEDLE","NOTEBOOK","OPENER","OVEN","PADLOCK","PAIL",
 
-        // Objects & Tools (35)
-        "Umbrella", "Telescope", "Scissors", "Guitar", "Compass",
-        "Hammer", "Camera", "Backpack", "Bicycle", "Candle",
-        "Pillow", "Mirror", "Ladder", "Headphones", "Key",
-        "Toothbrush", "Clock", "Wallet", "Magnet", "Anchor",
-        "Balloon", "Book", "Glasses", "Suitcase", "Toaster",
-        "Violin", "Helmet", "Map", "Fork", "Thermometer",
-        "Lantern", "Wheelchair", "Dice", "Microscope", "Trophy",
+  // Nature & Outdoors (90)
+  "ACORN","ASH","AVALANCHE","BAY","BEACH","BLOSSOM","BOULDER","BRANCH","BREEZE","BROOK",
+  "BRUSHWOOD","BUSH","CACTUS","CANYON","CAPE","CAVE","CLIFF","CLOUD","CLOVER","COAST",
+  "CORAL","CRATER","CREEK","CREST","CRYSTAL","DEW","DUNE","ECLIPSE","EMBER","ESTUARY",
+  "FERN","FIELD","FJORD","FLAME","FLOOD","FLOWER","FOG","FOREST","FOSSIL","FROST",
+  "GEYSER","GLACIER","GLEN","GORGE","GRASS","GROVE","GULF","HAIL","HARBOR","HILL",
+  "HORIZON","ICE","ICEBERG","ISLAND","IVY","JUNGLE","LAGOON","LAKE","LAVA","LEAF",
+  "LIGHTNING","LILY","LOG","MEADOW","MESA","METEOR","MIST","MOSS","MOUNTAIN","MUD",
+  "OASIS","OCEAN","PEBBLE","PENINSULA","PINE","POND","PRAIRIE","RAIN","RAINBOW","REEF",
+  "RIDGE","RIVER","ROCK","ROOT","SAND","SAVANNA","SEA","SEED","SHADE","SHORE",
 
-        // Places & Landmarks (35)
-        "Volcano", "Library", "Airport", "Castle", "Hospital",
-        "Subway", "Museum", "Desert", "Lighthouse", "Stadium",
-        "Bakery", "Aquarium", "Jungle", "Prison", "Theater",
-        "Igloo", "Pyramid", "Beach", "Farm", "Bridge",
-        "Cemetery", "Canyon", "Casino", "Factory", "Greenhouse",
-        "Hotel", "Island", "Market", "Palace", "School",
-        "Station", "Tower", "Tunnel", "Village", "Zoo",
+  // Tools, Tech & Vehicles (90)
+  "AIRPLANE","AMBULANCE","ANCHOR","ANTENNA","ANVIL","AXE","BALLOON","BARGE","BIKE","BLADE",
+  "BOAT","BOLT","BRAKE","BULLDOZER","BUS","CABLE","CAMERA","CANNON","CANOE","CAR",
+  "CARGO","CHISEL","CIRCUIT","COMPASS","CONSOLE","CRANE","DRILL","DRONE","ENGINE","FERRY",
+  "FLIGHT","FORKLIFT","FURNACE","GEAR","GENERATOR","GLIDER","HAMMER","HARPOON","HELICOPTER","HELMET",
+  "HOOK","HOSE","HOVERCRAFT","HYDRANT","JACK","JET","KAYAK","KEYBOARD","KILN","LADDER",
+  "LASER","LATCHKEY","LEVER","LOCOMOTIVE","LOOM","MAGNET","MICROPHONE","MICROSCOPE","MODEM","MOTOR",
+  "MOTORCYCLE","MOUSE","MUFFLER","OAR","PAD","PEDAL","PENDULUM","PHONE","PICKAXE","PIPE",
+  "PISTON","PLANE","PLIERS","PLOW","POD","PRINTER","PROPELLER","PULLEY","PUMP","RADAR",
+  "RADIO","RAFT","RAIL","RAM","RATCHET","REACTOR","RECEIVER","REMOTE","RIG","ROCKET",
 
-        // Jobs & Roles (35)
-        "Astronaut", "Chef", "Doctor", "Firefighter", "Pilot",
-        "Detective", "Wizard", "Pirate", "Magician", "Dentist",
-        "Architect", "Baker", "Clown", "Farmer", "Judge",
-        "Lifeguard", "Mechanic", "Nurse", "Painter", "Plumber",
-        "Scientist", "Soldier", "Teacher", "Ninja", "Knight",
-        "Barber", "Butcher", "Librarian", "Photographer", "Spy",
-        "Surgeon", "Tailor", "Waiter", "Captain", "Athlete",
+  // Places, Buildings & Landmarks (90)
+  "ABBEY","AIRPORT","ALLEY","AMPHITHEATER","APARTMENT","AQUARIUM","ARCADE","ARENA","ATTIC","BAKERY",
+  "BALCONY","BANK","BARN","BASEMENT","BAZAAR","BEACHHOUSE","BELFRY","BISTRO","BUNKER","CABIN",
+  "CAFE","CAGE","CAMPUS","CANAL","CASTLE","CATHEDRAL","CELLAR","CHAPEL","CHATEAU","CHURCH",
+  "CINEMA","CITADEL","CLINIC","CLOISTER","COLOSSEUM","CONSERVATORY","COURTYARD","DOCK","DOME","EMBASSY",
+  "FACTORY","FARM","FORTRESS","FOUNTAIN","GALLERY","GARAGE","GAZEBO","GYM","HANGAR","HARBORFRONT",
+  "HOSPITAL","HOSTEL","HOTEL","HUT","IGLOO","INN","JAIL","KIOSK","LAB","LAUNDROMAT",
+  "LIBRARY","LIGHTHOUSE","MANOR","MANSION","MARKET","MONASTERY","MONUMENT","MOSQUE","MUSEUM","ORCHARD",
+  "PALACE","PARK","PAVILION","PIER","PLANETARIUM","PLAZA","PORT","PRISON","PUB","PYRAMID",
+  "RANCH","RESORT","RUINS","SANCTUARY","SAUNA","SCHOOL","SHED","SHELTER","SHRINE","SILO",
 
-        // Nature & Weather (35)
-        "Rainbow", "Tornado", "Glacier", "Lightning", "Waterfall",
-        "Meteor", "Cloud", "Forest", "Moon", "Snowflake",
-        "Earthquake", "Cactus", "Coral", "Diamond", "Eclipse",
-        "Fossil", "Geyser", "Hurricane", "Iceberg", "Lava",
-        "Mountain", "Ocean", "Pebble", "River", "Sandcastle",
-        "Star", "Sunflower", "Thunder", "Wave", "Acorn",
-        "Bamboo", "Comet", "Feather", "Mushroom", "Shell"
-      ];
+  // Fantasy, Arts & Objects (90)
+  "ALTAR","AMULET","ARCH","ARMOR","ARROW","ATLAS","BANNER","BARREL","BEACON","BELLFLOWER",
+  "BLADEWORK","BOOKMARK","BOW","BRASS","BRONZE","BUST","CANDELABRA","CAPELET","CARD","CAROUSEL",
+  "CAULDRON","CHALICE","CHARM","CHESS","CHIME","CLOAK","COIN","COLLAR","COSTUME","CROWN",
+  "DAGGER","DAISY","DECK","DIADEM","DICE","DRUM","DUEL","ELIXIR","EMBLEM","EMERALD",
+  "FANFARE","FANG","FEATHER","FIFE","FLAG","FLUTE","FOIL","FOUNTAINPEN","GAUNTLET","GEM",
+  "GLOBE","GOBLET","GONG","GRAIL","GRIMOIRE","GUITAR","HALBERD","HARP","HELM","HOURGLASS",
+  "IDOL","INKWELL","INSTRUMENT","IVORY","JEWEL","LANTERN","LUTE","LYRE","MALLET","MASK",
+  "MEDAL","MEDALLION","MONOCLE","MOSAIC","MURAL","NECKLACE","OBELISK","ORB","PAINTING","PALETTE",
+  "PARCHMENT","PENDANT","PIANO","POTION","QUILL","RELIC","RIBBON","RING","SCROLL","SHIELD"
+];
 
-      /* Player marker colors */
-      const PLAYER_COLORS = [
-        { id: "p1", name: "Red",    hex: "#ef4444" },
-        { id: "p2", name: "Blue",   hex: "#3b82f6" },
-        { id: "p3", name: "Green",  hex: "#22c55e" },
-        { id: "p4", name: "Amber",  hex: "#f59e0b" },
-        { id: "p5", name: "Purple", hex: "#a855f7" },
-        { id: "p6", name: "Pink",   hex: "#ec4899" }
-      ];
+    const PLAYER_COLORS = [
+      "#ef4444", // P1 Red
+      "#3b82f6", // P2 Blue
+      "#22c55e", // P3 Green
+      "#f59e0b", // P4 Amber
+      "#a855f7", // P5 Purple
+      "#ec4899"  // P6 Pink
+    ];
 
-      /* ---------------------------------------------------------
-         2. DETERMINISTIC HASH (FNV-1a) & PRNG (Mulberry32)
-      --------------------------------------------------------- */
-      function fnv1a32(input) {
-        let hash = 2166136261 >>> 0;
-        for (let i = 0; i < input.length; i++) {
-          hash ^= input.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
-        }
-        return hash >>> 0;
+    // Deterministic FNV-1a 32-bit hash
+    function fnv1a(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
       }
+      return h >>> 0;
+    }
 
-      function mulberry32(seed) {
-        return function () {
-          let t = (seed += 0x6d2b79f5);
-          t = Math.imul(t ^ (t >>> 15), t | 1);
-          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
-
-      function getDeterministicBoard(roomWord, count) {
-        const normalized = roomWord.trim().toLowerCase();
-        const rng = mulberry32(fnv1a32(normalized));
-        const pool = WORD_LIST.slice();
-
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(rng() * (i + 1));
-          const temp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = temp;
-        }
-        return pool.slice(0, count);
-      }
-
-      /* ---------------------------------------------------------
-         3. STATE
-      --------------------------------------------------------- */
-      const state = {
-        roomWord: "",
-        playerCount: 4,
-        words: [],
-        secretWord: "",
-        isSecretHidden: false,
-        activeBrush: "eliminate",
-        marks: []
+    // Deterministic Mulberry32 PRNG
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
+    }
 
-      /* ---------------------------------------------------------
-         4. DOM ELEMENTS
-      --------------------------------------------------------- */
-      const setupScreen = document.getElementById("setup-screen");
-      const gameScreen = document.getElementById("game-screen");
-      const setupForm = document.getElementById("setup-form");
-      const roomWordInput = document.getElementById("room-word-input");
-      const inputError = document.getElementById("input-error");
-      const playerSelector = document.getElementById("player-selector");
+    function shuffle(arr, rng) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
-      const secretWordDisplay = document.getElementById("secret-word-display");
-      const toggleSecretBtn = document.getElementById("toggle-secret-btn");
-      const toggleSecretLabel = document.getElementById("toggle-secret-label");
-      const eyeIcon = document.getElementById("eye-icon");
-      const newRoomBtn = document.getElementById("new-room-btn");
-      const roomBadge = document.getElementById("room-badge");
+    // State
+    let playerCount = 4;
+    let myPlayer = 1;
+    let roomWord = "";
+    let boardWords = [];
+    let secretWord = "";
+    let secretHidden = false;
+    let activeTool = "x"; // "x" or player number (1..6)
+    let cardState = []; // [{ eliminated: bool, dots: Set<number> }]
 
-      const markerBar = document.getElementById("marker-bar");
-      const wordGrid = document.getElementById("word-grid");
+    // Elements
+    const setupScreen = document.getElementById("setup-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const roomInput = document.getElementById("room-input");
+    const countRow = document.getElementById("count-row");
+    const playerRow = document.getElementById("player-row");
+    const startBtn = document.getElementById("start-btn");
+    const secretLabel = document.getElementById("secret-label");
+    const secretWordEl = document.getElementById("secret-word");
+    const toggleSecretBtn = document.getElementById("toggle-secret-btn");
+    const newRoomBtn = document.getElementById("new-room-btn");
+    const roomPill = document.getElementById("room-pill");
+    const markerBar = document.getElementById("marker-bar");
+    const wordGrid = document.getElementById("word-grid");
 
-      const resetModal = document.getElementById("reset-modal");
-      const modalCancel = document.getElementById("modal-cancel");
-      const modalConfirm = document.getElementById("modal-confirm");
-
-      /* ---------------------------------------------------------
-         5. SETUP HANDLERS
-      --------------------------------------------------------- */
-      playerSelector.addEventListener("click", (e) => {
-        const pill = e.target.closest(".player-pill");
-        if (!pill) return;
-        const count = Number(pill.dataset.count);
-        state.playerCount = count;
-
-        playerSelector.querySelectorAll(".player-pill").forEach((el) => {
-          el.classList.toggle("active", Number(el.dataset.count) === count);
-        });
-      });
-
-      setupForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const trimmed = roomWordInput.value.trim();
-        if (!trimmed) {
-          inputError.textContent = "Please enter a room word to start.";
-          roomWordInput.focus();
-          return;
+    function renderPlayerSelector() {
+      if (myPlayer > playerCount) myPlayer = playerCount;
+      playerRow.innerHTML = "";
+      for (let p = 1; p <= playerCount; p++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "player-btn" + (p === myPlayer ? " active" : "");
+        btn.textContent = p;
+        if (p === myPlayer) {
+          btn.style.background = PLAYER_COLORS[p - 1];
         }
-        inputError.textContent = "";
-        startGame(trimmed, state.playerCount);
+        btn.addEventListener("click", () => {
+          myPlayer = p;
+          renderPlayerSelector();
+        });
+        playerRow.appendChild(btn);
+      }
+    }
+
+    countRow.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      playerCount = parseInt(btn.dataset.count, 10);
+      countRow.querySelectorAll(".pill-btn").forEach((b) => {
+        b.classList.toggle("active", b === btn);
       });
+      renderPlayerSelector();
+    });
 
-      /* ---------------------------------------------------------
-         6. GAME LOGIC & RENDERING
-      --------------------------------------------------------- */
-      function startGame(roomWord, playerCount) {
-        state.roomWord = roomWord;
-        state.playerCount = playerCount;
-        state.words = getDeterministicBoard(roomWord, 30);
+    function renderMarkerBar() {
+      markerBar.innerHTML = "";
 
-        // Local random pick from the 30 words (collisions allowed)
-        state.secretWord = state.words[Math.floor(Math.random() * state.words.length)];
-        state.isSecretHidden = false;
-        state.activeBrush = "eliminate";
-        state.marks = state.words.map(() => ({
-          eliminated: false,
-          dots: new Set()
-        }));
-
-        roomBadge.textContent = "Room: " + roomWord.toLowerCase();
-        renderSecretWord();
+      // Eliminate X tool
+      const xBtn = document.createElement("button");
+      xBtn.type = "button";
+      xBtn.className = "tool-btn" + (activeTool === "x" ? " active" : "");
+      xBtn.textContent = "✕";
+      xBtn.title = "Eliminate word";
+      xBtn.addEventListener("click", () => {
+        activeTool = "x";
         renderMarkerBar();
-        renderGrid();
+      });
+      markerBar.appendChild(xBtn);
 
-        setupScreen.classList.add("hidden");
-        gameScreen.classList.remove("hidden");
-      }
-
-      function renderSecretWord() {
-        if (state.isSecretHidden) {
-          secretWordDisplay.textContent = "•••••";
-          secretWordDisplay.classList.add("masked");
-          toggleSecretLabel.textContent = "Show";
-          eyeIcon.innerHTML =
-            '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>' +
-            '<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>' +
-            '<line x1="1" y1="1" x2="23" y2="23"></line>';
-        } else {
-          secretWordDisplay.textContent = state.secretWord;
-          secretWordDisplay.classList.remove("masked");
-          toggleSecretLabel.textContent = "Hide";
-          eyeIcon.innerHTML =
-            '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>' +
-            '<circle cx="12" cy="12" r="3"></circle>';
-        }
-      }
-
-      function renderMarkerBar() {
-        markerBar.innerHTML = "";
-
-        // Eliminate brush button ('✕')
-        const elimBtn = document.createElement("button");
-        elimBtn.type = "button";
-        elimBtn.className = "tool-btn eliminate-btn" + (state.activeBrush === "eliminate" ? " active" : "");
-        elimBtn.dataset.brush = "eliminate";
-        elimBtn.setAttribute("aria-label", "Eliminate word");
-        elimBtn.textContent = "✕";
-        elimBtn.addEventListener("click", () => selectBrush("eliminate"));
-        markerBar.appendChild(elimBtn);
-
-        // Player colored dot buttons (1..N)
-        PLAYER_COLORS.slice(0, state.playerCount).forEach((color, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "tool-btn color-btn" + (state.activeBrush === color.id ? " active" : "");
-          btn.dataset.brush = color.id;
-          btn.setAttribute("aria-label", color.name + " dot marker");
-
-          const circle = document.createElement("span");
-          circle.className = "dot-circle";
-          circle.style.backgroundColor = color.hex;
-          circle.textContent = String(idx + 1);
-          btn.appendChild(circle);
-
-          btn.addEventListener("click", () => selectBrush(color.id));
-          markerBar.appendChild(btn);
+      // Colored player dot tools (exclude self)
+      for (let p = 1; p <= playerCount; p++) {
+        if (p === myPlayer) continue;
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        pBtn.className = "tool-btn" + (activeTool === p ? " active" : "");
+        pBtn.style.background = PLAYER_COLORS[p - 1];
+        pBtn.style.color = "#0f172a";
+        pBtn.textContent = p;
+        pBtn.title = "Mark Player " + p;
+        pBtn.addEventListener("click", () => {
+          activeTool = p;
+          renderMarkerBar();
         });
+        markerBar.appendChild(pBtn);
+      }
 
-        // Subtle divider
-        const divider = document.createElement("span");
-        divider.className = "toolbar-divider";
-        divider.setAttribute("aria-hidden", "true");
-        markerBar.appendChild(divider);
+      const divider = document.createElement("div");
+      divider.className = "tool-divider";
+      markerBar.appendChild(divider);
 
-        // Clear All Marks trash button
-        const clearBtn = document.createElement("button");
-        clearBtn.type = "button";
-        clearBtn.className = "clear-btn";
-        clearBtn.setAttribute("aria-label", "Clear all marks");
-        clearBtn.innerHTML =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-          '<polyline points="3 6 5 6 21 6"></polyline>' +
-          '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>' +
-          '<path d="M10 11v6"></path>' +
-          '<path d="M14 11v6"></path>' +
-          '<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>' +
-          "</svg>";
-        clearBtn.addEventListener("click", () => {
-          state.marks.forEach((m) => {
-            m.eliminated = false;
-            m.dots.clear();
-          });
+      // Clear marks tool
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "tool-btn";
+      clearBtn.textContent = "🗑";
+      clearBtn.title = "Clear all marks";
+      clearBtn.addEventListener("click", () => {
+        cardState.forEach((s) => {
+          s.eliminated = false;
+          s.dots.clear();
+        });
+        renderGrid();
+      });
+      markerBar.appendChild(clearBtn);
+    }
+
+    function renderGrid() {
+      wordGrid.innerHTML = "";
+      boardWords.forEach((word, idx) => {
+        const state = cardState[idx];
+        const card = document.createElement("div");
+        card.className = "word-card" + (state.eliminated ? " eliminated" : "");
+
+        const text = document.createElement("div");
+        text.className = "card-text";
+        text.textContent = word;
+        card.appendChild(text);
+
+        if (state.dots.size > 0) {
+          const dotsWrap = document.createElement("div");
+          dotsWrap.className = "card-dots";
+          Array.from(state.dots)
+            .sort((a, b) => a - b)
+            .forEach((p) => {
+              const dot = document.createElement("span");
+              dot.className = "card-dot";
+              dot.style.background = PLAYER_COLORS[p - 1];
+              dotsWrap.appendChild(dot);
+            });
+          card.appendChild(dotsWrap);
+        }
+
+        card.addEventListener("click", () => {
+          if (activeTool === "x") {
+            state.eliminated = !state.eliminated;
+          } else {
+            if (state.dots.has(activeTool)) {
+              state.dots.delete(activeTool);
+            } else {
+              state.dots.add(activeTool);
+            }
+          }
           renderGrid();
         });
-        markerBar.appendChild(clearBtn);
+
+        wordGrid.appendChild(card);
+      });
+    }
+
+    function updateSecretDisplay() {
+      secretLabel.textContent = "Player " + myPlayer + " Secret Word";
+      if (secretHidden) {
+        secretWordEl.textContent = "••••••";
+        secretWordEl.classList.add("masked");
+        toggleSecretBtn.textContent = "Show";
+      } else {
+        secretWordEl.textContent = secretWord;
+        secretWordEl.classList.remove("masked");
+        toggleSecretBtn.textContent = "Hide";
+      }
+    }
+
+    function startGame() {
+      const raw = roomInput.value.trim().toUpperCase();
+      if (!raw) {
+        roomInput.focus();
+        return;
       }
 
-      function selectBrush(brushId) {
-        state.activeBrush = brushId;
-        markerBar.querySelectorAll(".tool-btn").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.brush === brushId);
-        });
-      }
+      roomWord = raw;
+      const seed = fnv1a(roomWord);
+      const rng = mulberry32(seed);
 
-      function renderGrid() {
-        wordGrid.innerHTML = "";
+      // Select 30 words deterministically for the board
+      boardWords = shuffle(WORD_LIST, rng).slice(0, 30);
 
-        state.words.forEach((word, index) => {
-          const mark = state.marks[index];
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = "word-card";
-          if (mark.eliminated) card.classList.add("eliminated");
-          if (mark.dots.size > 0) card.classList.add("has-dots");
+      // Deterministically deal unique secret words from the 30-word board
+      const dealOrder = shuffle(boardWords, rng);
+      secretWord = dealOrder[myPlayer - 1];
 
-          const wordEl = document.createElement("span");
-          wordEl.className = "word-text";
-          wordEl.textContent = word;
-          card.appendChild(wordEl);
+      cardState = boardWords.map(() => ({ eliminated: false, dots: new Set() }));
+      activeTool = "x";
+      secretHidden = false;
 
-          const dotsRow = document.createElement("div");
-          dotsRow.className = "card-dots";
-          updateCardDots(dotsRow, mark.dots);
-          card.appendChild(dotsRow);
+      roomPill.textContent = "Room: " + roomWord;
+      updateSecretDisplay();
+      renderMarkerBar();
+      renderGrid();
 
-          card.addEventListener("click", () => handleCardTap(index, card, dotsRow));
-          wordGrid.appendChild(card);
-        });
-      }
+      setupScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+    }
 
-      function updateCardDots(container, dotSet) {
-        container.innerHTML = "";
-        PLAYER_COLORS.forEach((color) => {
-          if (dotSet.has(color.id)) {
-            const dot = document.createElement("span");
-            dot.className = "card-dot";
-            dot.style.backgroundColor = color.hex;
-            container.appendChild(dot);
-          }
-        });
-      }
+    startBtn.addEventListener("click", startGame);
+    roomInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startGame();
+    });
 
-      function handleCardTap(index, cardEl, dotsRow) {
-        const mark = state.marks[index];
-        if (state.activeBrush === "eliminate") {
-          mark.eliminated = !mark.eliminated;
-          cardEl.classList.toggle("eliminated", mark.eliminated);
-        } else {
-          if (mark.dots.has(state.activeBrush)) {
-            mark.dots.delete(state.activeBrush);
-          } else {
-            mark.dots.add(state.activeBrush);
-          }
-          cardEl.classList.toggle("has-dots", mark.dots.size > 0);
-          updateCardDots(dotsRow, mark.dots);
-        }
-      }
+    toggleSecretBtn.addEventListener("click", () => {
+      secretHidden = !secretHidden;
+      updateSecretDisplay();
+    });
 
-      /* ---------------------------------------------------------
-         7. TOP BAR & MODAL HANDLERS
-      --------------------------------------------------------- */
-      toggleSecretBtn.addEventListener("click", () => {
-        state.isSecretHidden = !state.isSecretHidden;
-        renderSecretWord();
-      });
+    newRoomBtn.addEventListener("click", () => {
+      gameScreen.classList.add("hidden");
+      setupScreen.classList.remove("hidden");
+    });
 
-      newRoomBtn.addEventListener("click", () => {
-        resetModal.classList.remove("hidden");
-      });
-
-      modalCancel.addEventListener("click", () => {
-        resetModal.classList.add("hidden");
-      });
-
-      resetModal.addEventListener("click", (e) => {
-        if (e.target === resetModal) {
-          resetModal.classList.add("hidden");
-        }
-      });
-
-      modalConfirm.addEventListener("click", () => {
-        resetModal.classList.add("hidden");
-        gameScreen.classList.add("hidden");
-        setupScreen.classList.remove("hidden");
-        roomWordInput.focus();
-      });
-    })();
+    // Init
+    renderPlayerSelector();
   </script>
 </body>
 </html>
