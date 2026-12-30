@@ -362,11 +362,6 @@
       flex-shrink: 0;
     }
 
-    .icon-btn-sm.gear {
-      padding: 4px 6px;
-      font-size: 12px;
-    }
-
     /* View Switcher Bar */
     .view-bar {
       flex-shrink: 0;
@@ -406,6 +401,8 @@
     .view-btn.color-btn {
       width: 28px;
       padding: 0;
+      color: #0f172a;
+      font-size: 9px;
     }
 
     .view-btn.active {
@@ -437,6 +434,11 @@
       cursor: pointer;
       flex-shrink: 0;
       white-space: nowrap;
+    }
+
+    .clear-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
     }
 
     .clear-btn.icon-only {
@@ -484,7 +486,11 @@
       transition: transform 0.06s ease, opacity 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
 
-    .word-card:active:not(.own-word-highlighted) {
+    .word-card.readonly {
+      cursor: default;
+    }
+
+    .word-card:active:not(.own-word-highlighted):not(.readonly) {
       transform: scale(0.96);
     }
 
@@ -618,17 +624,6 @@
       gap: 10px;
     }
 
-    .modal-warning {
-      margin: 0;
-      font-size: 12px;
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 8px;
-      padding: 8px 10px;
-      line-height: 1.35;
-    }
-
     select, input[type="color"] {
       background: var(--bg);
       color: var(--text);
@@ -749,7 +744,6 @@
             <button class="copy-icon-btn" id="shareGameLinkBtn" type="button" title="Copy game link" aria-label="Copy game link">📋</button>
           </div>
           <button class="icon-btn-sm" id="backLobbyBtn" type="button">New Game</button>
-          <button class="icon-btn-sm gear" id="settingsBtn" type="button" title="Theme settings" aria-label="Theme settings">⚙</button>
         </div>
       </div>
 
@@ -764,7 +758,7 @@
         <div class="check-feedback" id="checkFeedback"></div>
       </div>
 
-      <footer class="build-footer" aria-label="Build version">word who v1.8</footer>
+      <footer class="build-footer" aria-label="Build version">word who v1.9</footer>
     </section>
   </div>
 
@@ -799,26 +793,6 @@
     </div>
   </div>
 
-  <!-- USER SETTINGS MODAL (THEME) -->
-  <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h2 style="margin:0;font-size:18px;">User Settings</h2>
-      <div class="modal-row">
-        <label for="themeSelect" style="margin:0;">Color Theme</label>
-        <select id="themeSelect">
-          <option value="slate">Slate</option>
-          <option value="paper">Paper</option>
-          <option value="oled">OLED</option>
-          <option value="forest">Forest</option>
-        </select>
-      </div>
-      <p class="modal-warning">Note: Changing your color theme overrides player color styling on your screen.</p>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button id="closeSettingsBtn" class="btn primary" type="button">Done</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     /*
      * BUILD VERSION RULE (for humans and AI assistants):
@@ -826,7 +800,7 @@
      *   the MINOR version in BUILD_VERSION (e.g., v1.0 -> v1.1 -> v1.2).
      * - Only increment the MAJOR version when explicitly requested by the user (e.g., v1.x -> v2.0).
      */
-    const BUILD_VERSION = "v1.8";
+    const BUILD_VERSION = "v1.9";
 
     const footerEl = document.querySelector(".build-footer");
     if (footerEl) footerEl.textContent = `word who ${BUILD_VERSION}`;
@@ -836,25 +810,6 @@
     const DEFAULT_PLAYER_NAMES = ["Red", "Blue", "Green", "Amber", "Purple", "Pink"];
     const CACHE_PREFIX = "wordwho:v1:";
     const LOBBY_PREFS_KEY = `${CACHE_PREFIX}lastLobby`;
-
-    const THEMES = {
-      slate: {
-        "--bg": "#0f172a", "--surface": "#1e293b", "--surface-2": "#334155",
-        "--border": "#475569", "--text": "#f8fafc", "--muted": "#94a3b8", "--accent": "#38bdf8"
-      },
-      paper: {
-        "--bg": "#f4f1ea", "--surface": "#fffdf9", "--surface-2": "#e5dfd3",
-        "--border": "#c7bfb0", "--text": "#1c1917", "--muted": "#57534e", "--accent": "#0284c7"
-      },
-      oled: {
-        "--bg": "#000000", "--surface": "#111111", "--surface-2": "#242424",
-        "--border": "#3f3f46", "--text": "#fafafa", "--muted": "#a1a1aa", "--accent": "#22d3ee"
-      },
-      forest: {
-        "--bg": "#0b1914", "--surface": "#142921", "--surface-2": "#214236",
-        "--border": "#356352", "--text": "#ecfdf5", "--muted": "#86efac", "--accent": "#34d399"
-      }
-    };
 
     const WORD_LIST = [
       "ANT","ANTEATER","ANTELOPE","APE","ARMADILLO","BADGER","BAT","BEAR","BEAVER","BEE",
@@ -1056,25 +1011,23 @@
     let totalPlayers = 4;
     let gridSize = 25;
     let myPlayer = 1;
-    let activeView = "all"; // "all" or opponent player 1..totalPlayers (excluding myPlayer)
+    let activeView = "all"; // "all" or player number 1..totalPlayers (including myPlayer)
     let activeJoinCode = "";
     let boardWords = [];
     let secretWords = [];
     let perPlayerEliminated = [];
     let showAllMarks = true;
-    let showViewSecretWord = true;
+    let showOwnSecretWord = true;
     let createSeedSalt = 0;
 
     let playerNames = DEFAULT_PLAYER_NAMES.slice();
     let playerColors = DEFAULT_PLAYER_COLORS.slice();
-    let playerThemes = ["slate", "slate", "slate", "slate", "slate", "slate"];
 
     function hydratePlayerPrefs(playerNum) {
       const cached = loadPlayerPrefs(playerNum);
       if (!cached) return;
       if (cached.name) playerNames[playerNum - 1] = cached.name;
       if (cached.color) playerColors[playerNum - 1] = cached.color;
-      if (cached.theme && THEMES[cached.theme]) playerThemes[playerNum - 1] = cached.theme;
     }
 
     function getPlayerName(playerNum) {
@@ -1084,12 +1037,6 @@
 
     function getPlayerColor(playerNum) {
       return playerColors[playerNum - 1] || DEFAULT_PLAYER_COLORS[playerNum - 1];
-    }
-
-    function applyPlayerTheme(playerNum = myPlayer) {
-      const theme = THEMES[playerThemes[playerNum - 1]] || THEMES.slate;
-      const root = document.documentElement;
-      Object.entries(theme).forEach(([k, v]) => root.style.setProperty(k, v));
     }
 
     function buildJoinUrl(code) {
@@ -1180,7 +1127,6 @@
         b.onclick = () => {
           myPlayer = p;
           hydratePlayerPrefs(myPlayer);
-          applyPlayerTheme(myPlayer);
           renderPlayerPills(count);
         };
         playerPills.appendChild(b);
@@ -1261,7 +1207,6 @@
       if (myPlayer > totalPlayers) myPlayer = 1;
 
       for (let p = 1; p <= totalPlayers; p++) hydratePlayerPrefs(p);
-      applyPlayerTheme(myPlayer);
 
       const seed = getGameSeed(decoded);
       boardWords = seededShuffle(WORD_LIST, seed).slice(0, gridSize);
@@ -1269,7 +1214,7 @@
       perPlayerEliminated = Array.from({ length: totalPlayers }, () => Array(gridSize).fill(false));
       activeView = "all";
       showAllMarks = true;
-      showViewSecretWord = true;
+      showOwnSecretWord = true;
 
       window.location.hash = encodeURIComponent(activeJoinCode);
       document.getElementById("gamePill").textContent = activeJoinCode;
@@ -1303,10 +1248,17 @@
       const title = document.getElementById("playerTitle");
       swatch.style.background = color;
       title.style.color = color;
-      title.textContent = activeView === "all" ? `All · ${name}` : name;
+      if (activeView === "all") {
+        title.textContent = `All · ${name}`;
+      } else if (activeView === myPlayer) {
+        title.textContent = `${name} (me)`;
+      } else {
+        title.textContent = name;
+      }
     }
 
     function hasAnyMarksInView() {
+      if (activeView === myPlayer) return false;
       const myWord = secretWords[myPlayer - 1];
       const opponents = getOpponentIndices();
       for (let i = 0; i < boardWords.length; i++) {
@@ -1315,7 +1267,7 @@
           for (const p of opponents) {
             if (perPlayerEliminated[p][i]) return true;
           }
-        } else if (activeView !== myPlayer && perPlayerEliminated[activeView - 1][i]) {
+        } else if (perPlayerEliminated[activeView - 1][i]) {
           return true;
         }
       }
@@ -1325,8 +1277,6 @@
     function renderViewBar() {
       const viewBar = document.getElementById("viewBar");
       viewBar.innerHTML = "";
-
-      if (activeView === myPlayer) activeView = "all";
 
       const allBtn = document.createElement("button");
       allBtn.type = "button";
@@ -1341,13 +1291,15 @@
       viewBar.appendChild(allBtn);
 
       for (let p = 1; p <= totalPlayers; p++) {
-        if (p === myPlayer) continue;
+        const isMe = p === myPlayer;
         const pBtn = document.createElement("button");
         pBtn.type = "button";
         pBtn.className = "view-btn color-btn" + (activeView === p ? " active" : "");
         pBtn.style.background = getPlayerColor(p);
-        pBtn.setAttribute("aria-label", `${getPlayerName(p)} view`);
-        pBtn.title = `${getPlayerName(p)} (P${p})`;
+        const label = isMe ? `${getPlayerName(p)} (me)` : getPlayerName(p);
+        pBtn.setAttribute("aria-label", label);
+        pBtn.title = label;
+        if (isMe) pBtn.textContent = "me";
         pBtn.onclick = () => {
           activeView = p;
           updateHeaderDisplay();
@@ -1362,44 +1314,49 @@
       viewBar.appendChild(divider);
 
       const isAll = activeView === "all";
-      const isShown = isAll ? showAllMarks : showViewSecretWord;
+      const isShown = isAll ? showAllMarks : showOwnSecretWord;
       const hideBtn = document.createElement("button");
       hideBtn.type = "button";
       hideBtn.className = "clear-btn icon-only" + (isShown ? "" : " is-hidden");
       hideBtn.textContent = isShown ? "👁" : "🚫";
       hideBtn.title = isAll
-        ? (showAllMarks ? "Hide all markings" : "Show all markings")
-        : (showViewSecretWord ? "Hide player's secret word" : "Show player's secret word");
+        ? (showAllMarks ? "Hide all marks" : "Show all marks")
+        : (showOwnSecretWord ? "Hide my secret word" : "Show my secret word");
       hideBtn.setAttribute("aria-label", hideBtn.title);
       hideBtn.onclick = () => {
         if (isAll) showAllMarks = !showAllMarks;
-        else showViewSecretWord = !showViewSecretWord;
+        else showOwnSecretWord = !showOwnSecretWord;
         renderViewBar();
         renderGrid();
       };
       viewBar.appendChild(hideBtn);
 
+      const isMeView = activeView === myPlayer;
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "clear-btn";
       const hasMarks = hasAnyMarksInView();
       toggleBtn.innerHTML = `<span>${hasMarks ? "🗑" : "✓"}</span><span>${hasMarks ? "Clear" : "Mark all"}</span>`;
-      toggleBtn.onclick = () => {
-        const nextElim = !hasMarks;
-        const myWord = secretWords[myPlayer - 1];
-        const opponents = getOpponentIndices();
-        for (let i = 0; i < boardWords.length; i++) {
-          if (boardWords[i] === myWord) continue;
-          if (activeView === "all") {
-            for (const p of opponents) perPlayerEliminated[p][i] = nextElim;
-          } else if (activeView !== myPlayer) {
-            perPlayerEliminated[activeView - 1][i] = nextElim;
+      if (isMeView) {
+        toggleBtn.disabled = true;
+      } else {
+        toggleBtn.onclick = () => {
+          const nextElim = !hasMarks;
+          const myWord = secretWords[myPlayer - 1];
+          const opponents = getOpponentIndices();
+          for (let i = 0; i < boardWords.length; i++) {
+            if (boardWords[i] === myWord) continue;
+            if (activeView === "all") {
+              for (const p of opponents) perPlayerEliminated[p][i] = nextElim;
+            } else {
+              perPlayerEliminated[activeView - 1][i] = nextElim;
+            }
           }
-        }
-        document.getElementById("checkFeedback").textContent = "";
-        renderViewBar();
-        renderGrid();
-      };
+          document.getElementById("checkFeedback").textContent = "";
+          renderViewBar();
+          renderGrid();
+        };
+      }
       viewBar.appendChild(toggleBtn);
     }
 
@@ -1444,26 +1401,25 @@
       grid.innerHTML = "";
 
       const isAll = activeView === "all";
+      const isMeView = activeView === myPlayer;
       const myWord = secretWords[myPlayer - 1];
-      const viewSecretWord = isAll ? myWord : secretWords[activeView - 1];
-      const highlightSecret = isAll ? showAllMarks : showViewSecretWord;
-      const highlightColor = getPlayerColor(isAll ? myPlayer : activeView);
+      const myColor = getPlayerColor(myPlayer);
+      const highlightMyWord = isAll ? showAllMarks : showOwnSecretWord;
       const opponents = getOpponentIndices();
       const narrowedMap = (isAll && showAllMarks) ? getSingleRemainingByPlayer() : new Map();
 
       boardWords.forEach((word, idx) => {
         const card = document.createElement("div");
-        card.className = "word-card";
+        card.className = "word-card" + (isMeView ? " readonly" : "");
 
-        const isProtectedWord = word === myWord;
-        const isViewSecret = word === viewSecretWord;
+        const isOwnWord = word === myWord;
         const elimOpponents = opponents.filter((p) => perPlayerEliminated[p][idx]);
         const isElimInView = isAll
           ? opponents.length > 0 && elimOpponents.length === opponents.length
-          : perPlayerEliminated[activeView - 1][idx];
+          : (!isMeView && perPlayerEliminated[activeView - 1][idx]);
 
-        const showElim = isAll ? showAllMarks : true;
-        if (showElim && isElimInView && !(isViewSecret && highlightSecret)) {
+        const showElim = isAll ? showAllMarks : !isMeView;
+        if (showElim && isElimInView && !isOwnWord) {
           card.classList.add("eliminated");
         }
 
@@ -1472,9 +1428,10 @@
         span.textContent = word;
         card.appendChild(span);
 
-        if (isViewSecret && highlightSecret) {
+        // Only ever highlight the current player's own secret word
+        if (isOwnWord && highlightMyWord) {
           card.classList.add("own-word-highlighted");
-          card.style.setProperty("--own-color", highlightColor);
+          card.style.setProperty("--own-color", myColor);
         } else if (isAll && narrowedMap.has(idx)) {
           const pList = narrowedMap.get(idx);
           const leadColor = getPlayerColor(pList[0] + 1);
@@ -1488,12 +1445,12 @@
             dot.style.background = getPlayerColor(pIdx + 1);
             card.appendChild(dot);
           });
-        } else if (!isAll && !(showElim && isElimInView)) {
+        } else if (!isAll && !isMeView && !isElimInView) {
           const vc = getPlayerColor(activeView);
           card.style.borderColor = `color-mix(in srgb, ${vc} 65%, transparent)`;
         }
 
-        if (showAllMarks && isAll && !isProtectedWord) {
+        if (showAllMarks && isAll && !isOwnWord) {
           const bars = document.createElement("div");
           bars.className = "agg-bars";
           opponents.forEach((p) => {
@@ -1508,11 +1465,11 @@
         }
 
         card.onclick = () => {
-          if (isProtectedWord) return;
+          if (isMeView || isOwnWord) return;
           if (isAll) {
             const nextState = !isElimInView;
             for (const p of opponents) perPlayerEliminated[p][idx] = nextState;
-          } else if (activeView !== myPlayer) {
+          } else {
             perPlayerEliminated[activeView - 1][idx] = !perPlayerEliminated[activeView - 1][idx];
           }
           document.getElementById("checkFeedback").textContent = "";
@@ -1587,8 +1544,7 @@
       playerNames[editingPlayerNum - 1] = trimmed || DEFAULT_PLAYER_NAMES[editingPlayerNum - 1];
       savePlayerPrefs(editingPlayerNum, {
         name: playerNames[editingPlayerNum - 1],
-        color: getPlayerColor(editingPlayerNum),
-        theme: playerThemes[editingPlayerNum - 1]
+        color: getPlayerColor(editingPlayerNum)
       });
       updateHeaderDisplay();
       renderViewBar();
@@ -1599,8 +1555,7 @@
       playerColors[editingPlayerNum - 1] = playerColorInput.value;
       savePlayerPrefs(editingPlayerNum, {
         name: playerNames[editingPlayerNum - 1],
-        color: getPlayerColor(editingPlayerNum),
-        theme: playerThemes[editingPlayerNum - 1]
+        color: getPlayerColor(editingPlayerNum)
       });
       updateHeaderDisplay();
       renderViewBar();
@@ -1613,30 +1568,6 @@
       if (e.target === playerModal) playerModal.classList.add("hidden");
     });
 
-    // User settings modal (theme)
-    const settingsModal = document.getElementById("settingsModal");
-    const themeSelect = document.getElementById("themeSelect");
-
-    document.getElementById("settingsBtn").onclick = () => {
-      themeSelect.value = playerThemes[myPlayer - 1] || "slate";
-      settingsModal.classList.remove("hidden");
-    };
-
-    themeSelect.onchange = () => {
-      playerThemes[myPlayer - 1] = themeSelect.value;
-      applyPlayerTheme(myPlayer);
-      savePlayerPrefs(myPlayer, {
-        name: getPlayerName(myPlayer),
-        color: getPlayerColor(myPlayer),
-        theme: playerThemes[myPlayer - 1]
-      });
-    };
-
-    document.getElementById("closeSettingsBtn").onclick = () => settingsModal.classList.add("hidden");
-    settingsModal.addEventListener("click", (e) => {
-      if (e.target === settingsModal) settingsModal.classList.add("hidden");
-    });
-
     // Init
     (function init() {
       const savedLobby = loadLastLobbySettings();
@@ -1645,7 +1576,6 @@
         if (savedLobby.gridSize) gridSize = savedLobby.gridSize;
       }
       hydratePlayerPrefs(myPlayer);
-      applyPlayerTheme(myPlayer);
       renderLobbyPills();
 
       const urlCode = getCodeFromUrl();
